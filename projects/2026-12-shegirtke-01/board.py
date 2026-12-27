@@ -6,7 +6,7 @@ import glob
 fp=[f for f in glob.glob(RT+"/.claude/skills/**/*.ttf",recursive=True)]
 bold=next((f for f in fp if "Montserrat" in f and ("Bold" in f or "Black" in f)),fp[0]); F=lambda s:ImageFont.truetype(bold,s)
 LOGO=RT+"/.claude/skills/street-king-reels/assets/logo_black.png"
-note={"1":"Нан таусылды","2":"«Тек нан!»","3":"Дүкеннің жарығы","4":"Жаңа образ, бит","5":"Ашу","6":"Панчлайн","7":"Тәпішкемен қуу","8":"Екеуі де киінді","F":"Логотип, мекенжай"}
+note={"1":"Нан таусылды","2":"«Тек нан!»","3":"Дүкеннің жарығы","4":"Жаңа образ, бит","5":"Ашу","6":"Панчлайн","7":"Оқтаумен қуу","8":"Екеуі де киінді","F":"Логотип, мекенжай"}
 def wrap(d,t,f,w):
     L=[""]
     for x in t.split():

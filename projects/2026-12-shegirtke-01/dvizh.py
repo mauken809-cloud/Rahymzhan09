@@ -11,7 +11,7 @@ D={"1":"The skinny grasshopper in the brown sweater talks sadly and shakes the e
 "4":"The grasshopper in the black puffer jacket walks confidently forward toward the camera through the doorway, light haze moves behind him.",
 "5":"The grasshopper shouts furiously, mouth opens wide, head shakes, eyes bulge, antennae vibrate.",
 "6":"The grasshopper in the black jacket talks with a smug smile, mouth moves, he lowers his sunglasses and tilts his head.",
-"7":"Two grasshoppers run fast toward the camera on a snowy street, the one behind waves a slipper, handheld camera, snow falling.",
+"7":"Two grasshoppers run fast toward the camera on a snowy street, the one behind waves a wooden rolling pin, handheld camera, snow falling.",
 "8":"Two grasshoppers in black jackets nod and pose confidently, the left one speaks, antennae sway, camera slowly pushes in, light snow."}
 torch.set_num_threads(4); t=time.time()
 from diffusers import WanImageToVideoPipeline,WanPipeline,FlowMatchEulerDiscreteScheduler
