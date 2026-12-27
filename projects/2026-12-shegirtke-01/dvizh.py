@@ -29,6 +29,6 @@ vae=AutoencoderKLWan.from_pretrained(R,subfolder="vae",torch_dtype=torch.bfloat1
 p=WanImageToVideoPipeline.from_pretrained(R,vae=vae,text_encoder=None,tokenizer=None,image_encoder=None,image_processor=None,torch_dtype=torch.bfloat16)
 p.scheduler=DMD(shift=1.0,stochastic_sampling=True)
 assert p.config.expand_timesteps
-n=int(np.ceil(sec*24/4))*4+1; im=Image.open(f"{K}/{k}b.png" if os.path.exists(f"{K}/{k}b.png") else f"{K}/{k}.png").convert("RGB").resize((w,h),Image.LANCZOS)
+n=int(np.ceil(sec*24/4))*4+1; im=Image.open(next(q for q in (f"{K}/{k}cb.png",f"{K}/{k}b.png",f"{K}/{k}.png") if os.path.exists(q))).convert("RGB").resize((w,h),Image.LANCZOS)
 v=p(image=im,prompt_embeds=torch.load(f"{K}/w{k}.pt"),height=h,width=w,num_frames=n,guidance_scale=1.0,generator=torch.Generator().manual_seed(5),num_inference_steps=3).frames[0]
 export_to_video(v,f"{K}/{k}.mp4",fps=24,quality=9); print(k,n,round(time.time()-t))
