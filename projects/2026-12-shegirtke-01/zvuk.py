@@ -7,13 +7,16 @@ v=PiperVoice.load(g+"/v.onnx",config_path=g+"/v.onnx.json")
 S=[("1","B","Бауырым, нан бітіпті! Ақша берші.",0,.5),("2","A","Мә, ақша. Тек нан ал! Тек нан!",0,.25),
 ("3","B","Ойбай! Мына күртешені қара!",0,.7),("4",None,"",3.0,0),("5","A","Нан қайда?!",0,.35),
 ("6","B","Нан ертең қатып қалады. Ал стиль қалады!",0,.3),("7","A","Тоқта, ей!",2.8,.3),("8","A","Маған да осындай керек!",3.2,.6),("F",None,"",3.0,0)]
-def say(t,who):
-    sp,ls,pit=(1,.95,1.0) if who=="A" else (0,1.12,1.22)
+def say(t,who):  # высота и подача под характер примера: старший хрипловатый, в гневе срывается на крик
+    ang=who=="A" and t.rstrip()[-2:]=="?!" or t.startswith("Тоқта")
+    sp,ls,pit,dr=(1,1.9,1.75,3) if ang else (1,1.28,1.42,2.2) if who=="A" else (0,1.15,1.25,1.3)
     f=g+"/_t.wav"
     with wave.open(f,"wb") as w: v.synthesize_wav(t,w,syn_config=SynthesisConfig(speaker_id=sp,length_scale=ls))
     w=wave.open(f); a=np.frombuffer(w.readframes(w.getnframes()),np.int16)/32768; n=int(len(a)/w.getframerate()*R/pit)
     a=np.interp(np.linspace(0,len(a)-1,n),np.arange(len(a)),a)
-    i=np.where(abs(a)>.02)[0]; a=a[i[0]:i[-1]+int(.05*R)]; return a/abs(a).max()*.75
+    i=np.where(abs(a)>.02)[0]; a=a[i[0]:i[-1]+int(.05*R)]; a=a/abs(a).max(); a=np.tanh(a*dr)/np.tanh(dr)
+    if who=="A": a=a*(1+.22*np.sin(2*np.pi*(38 if ang else 31)*np.arange(len(a))/R))  # хрипотца
+    return a/abs(a).max()*(.85 if ang else .72)
 T=[];t=0;L=[]
 for k,who,tx,mn,pre in S:
     a=say(tx,who) if who else np.zeros(0); d=max(mn,pre+len(a)/R+.35); d=round(d*24)/24
