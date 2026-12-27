@@ -4,7 +4,7 @@ from PIL import Image,ImageDraw,ImageFont
 K,snd,out=sys.argv[1:4]; only=sys.argv[4:]; H=os.path.dirname(os.path.abspath(__file__)); SK=H+"/../../.claude/skills/"
 F=lambda s:ImageFont.truetype(SK+"montazh-pro/fonts/Montserrat-Black.ttf",s); W,HH,FPS=1080,1920,24
 LOGO=Image.open(SK+"street-king-reels/assets/logo_black.png").convert("RGB").resize((W,HH))
-P=json.load(open(H+"/plan.json")); ACC={"нан","ақша","тек","күртешені","стиль","маған","қайда?!"}
+P=json.load(open(H+"/plan.json")); ACC={"нан","ақша","тек","күртешені","стиль","маған","қайда?!","street.king!","street.king"}
 def chunks(s):
     w=s["text"].split(); g=[];c=[]
     for x in w:
@@ -33,7 +33,7 @@ def frames(k):
 P=[s for s in P if not only or s["k"] in only]; T0=P[0]["t0"]; dur=P[-1]["t0"]+P[-1]["d"]-T0
 e=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{HH}","-r",str(FPS),"-i","-","-ss",str(T0),"-t",str(dur),"-i",snd,"-c:v","libx264","-preset","fast","-crf","17","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-af","loudnorm=I=-15:TP=-1.5","-ar","44100","-shortest","-movflags","+faststart",out],stdin=subprocess.PIPE)
 for s in P:
-    fr=None if s["k"]=="F" else frames(s["k"]); n=round((s["t0"]+s["d"])*FPS)-round(s["t0"]*FPS); ch=[(a,b,label(x)) for a,b,x in chunks(s)] if s["text"] else []
+    fr=None if s["k"]=="F" else frames(s["k"]); n=round((s["t0"]+s["d"])*FPS)-round(s["t0"]*FPS); ch=[(a,b,label(x)) for a,b,x in chunks(s)] if s["text"] and s["k"]!="F" else []
     for i in range(n):
         u=i/FPS; t=s["t0"]+u
         if fr is None:

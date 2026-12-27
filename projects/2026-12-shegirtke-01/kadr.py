@@ -13,7 +13,9 @@ S={
 "1":(["A","B"], "Wide shot in a small dim old apartment kitchen at evening: the chubby grasshopper in the striped undershirt from image 1 sits at the table with a cup of tea, the skinny grasshopper in the holey brown sweater from image 2 stands next to him holding an empty bread bag upside down, sad."),
 "2":(["A"], "Medium close-up of the same grasshopper in the striped undershirt sitting at the kitchen table, sternly holding out a few banknotes toward the camera, raising one finger as a warning, mouth open speaking."),
 "3":(["B"], "Medium shot at night in winter snow: the same skinny grasshopper in the holey brown sweater stands on the street, bathed in golden light of a luxurious menswear shop window on the left with black jackets on mannequins, his mouth open in awe, eyes wide, holding banknotes in his hand. The shop has a blank black sign."),
-"3b":(["3"], "Same image, same grasshopper, same street and snow, but the shop window now displays thick black quilted puffer winter jackets with hoods on the mannequins instead of suits. The sign above is plain black without letters."),
+"3b":(["3"], "Same image, same grasshopper, same street and snow, but the shop window now displays thick black quilted puffer winter jackets with hoods on the mannequins instead of suits. The large black hanging sign above him now shows bright glowing gold capital letters that read \"STREET.KING\". No other letters."),
+"4b":(["4"], "Same image, same grasshopper in black puffer jacket and sunglasses in the doorway, but his face and jacket are better lit from the front, and he carries a black paper shopping bag in his hand with gold capital letters that read \"STREET.KING\". No other letters."),
+"8b":(["8"], "Same image, same two grasshoppers and clothes, but the one with sunglasses holds a black paper shopping bag with gold capital letters that read \"STREET.KING\". No other letters."),
 "4":(["B2"], "Low angle hero shot: the same grasshopper in black puffer jacket and sunglasses walks in confidently through the doorway of a dim old apartment kitchen, golden backlight and light haze behind him, full body."),
 "5":(["A"], "Extreme close-up of the same grasshopper in the striped undershirt, shocked and furious, eyes bulging wide, mouth wide open shouting, in the dim kitchen."),
 "6":(["B2"], "Close-up of the same grasshopper in the black puffer jacket and hoodie, lowering his black sunglasses with one hand, smug smile, speaking to the camera, dim old kitchen background."),
@@ -22,7 +24,7 @@ S={
 }
 todo=sys.argv[2:] or list(S)
 torch.set_num_threads(4)
-def P(s): return S[s][1]+LOOK
+def P(s): return S[s][1]+(LOOK.replace(" No text, no watermark.","") if s.endswith("b") else LOOK)
 t=time.time()
 emb={}
 need=[s for s in todo if not os.path.exists(f"{out}/{s}.pt")]
