@@ -7,8 +7,8 @@ R="FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers"; mode,K=sys.argv[1:3]
 E=" Realistic film, natural motion, steady camera with a slow push-in, green grasshopper insect characters."
 D={"1":"The skinny grasshopper in the brown sweater talks sadly and shakes the empty bread bag, the grasshopper in the striped shirt turns his head and looks at him, antennae sway.",
 "2":"The grasshopper in the striped undershirt is angry and frowning, with heavy eyebrow ridges and fangs, he scolds strictly, his mouth opens and closes, he shakes his raised finger and holds banknotes, antennae sway.",
-"3":"The grasshopper leans toward the glowing shop window, amazed, mouth opens, eyes widen, snow falls, antennae tremble.",
-"4":"The grasshopper in the black puffer jacket walks confidently forward toward the camera through the doorway, light haze moves behind him.",
+"3":"Static camera. The skinny grasshopper in the brown knitted sweater with holes and grey trousers stands upright holding banknotes at the shop window with black puffer jackets, amazed, his mouth opens and closes as he talks, eyes wide, snow falls, antennae tremble. The STREET.KING sign stays still.",
+"4":"Static camera. The grasshopper in sunglasses, black puffer jacket and white sneakers walks slowly in place in the doorway carrying a black STREET.KING shopping bag in his hand, whole body in frame, the bag swings gently, light haze behind him.",
 "5":"The grasshopper shouts furiously, mouth opens wide, head shakes, eyes bulge, antennae vibrate.",
 "6":"The grasshopper in the black jacket talks with a smug smile, mouth moves, he lowers his sunglasses and tilts his head.",
 "7":"Two grasshoppers run fast toward the camera on a snowy street, the one behind waves a wooden rolling pin, handheld camera, snow falling.",
