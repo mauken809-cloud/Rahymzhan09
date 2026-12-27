@@ -29,7 +29,12 @@ def small(t,y,size,col="white"):
 SHOP=small("STREET.KING",330,110,"#E8B04B"); END=[small("Шәкәрім 1, Семей",1480,62),small("@street.king.semey",1575,54,"#E8B04B")]
 def frames(k):
     w,h=map(int,subprocess.check_output(["ffprobe","-v","error","-select_streams","v","-show_entries","stream=width,height","-of","csv=p=0",f"{K}/{k}.mp4"],text=True).strip().split(",")[:2])
-    b=subprocess.check_output(["ffmpeg","-v","error","-i",f"{K}/{k}.mp4","-f","rawvideo","-pix_fmt","rgb24","-"]); return np.frombuffer(b,np.uint8).reshape(-1,h,w,3)
+    b=subprocess.check_output(["ffmpeg","-v","error","-i",f"{K}/{k}.mp4","-f","rawvideo","-pix_fmt","rgb24","-"]); v=np.frombuffer(b,np.uint8).reshape(-1,h,w,3)
+    # модель завышает контраст и насыщенность после первого кадра: возвращаем цвет исходного кадра на 75 %, первые 4 кадра (скачок) убираем
+    r=v[0].reshape(-1,3).astype(np.float32); m=v[8::8,::4,::4].reshape(-1,3).astype(np.float32)
+    qs=np.linspace(0,100,33); lut=np.stack([np.interp(np.arange(256),np.maximum.accumulate(np.percentile(m[:,c],qs))+np.arange(33)*1e-3,np.percentile(r[:,c],qs)) for c in range(3)],1)
+    lut=(.75*lut+.25*np.arange(256)[:,None]).clip(0,255).astype(np.uint8)
+    return np.stack([lut[:,c][v[4:,...,c]] for c in range(3)],-1)
 P=[s for s in P if not only or s["k"] in only]; T0=P[0]["t0"]; dur=P[-1]["t0"]+P[-1]["d"]-T0
 e=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{HH}","-r",str(FPS),"-i","-","-ss",str(T0),"-t",str(dur),"-i",snd,"-c:v","libx264","-preset","fast","-crf","17","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-af","loudnorm=I=-15:TP=-1.5","-ar","44100","-shortest","-movflags","+faststart",out],stdin=subprocess.PIPE)
 for s in P:
