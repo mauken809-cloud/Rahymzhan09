@@ -6,7 +6,7 @@ from PIL import Image
 R="FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers"; mode,K=sys.argv[1:3]
 E=" Realistic film, natural motion, steady camera with a slow push-in, green grasshopper insect characters."
 D={"1":"The skinny grasshopper in the brown sweater talks sadly and shakes the empty bread bag, the grasshopper in the striped shirt turns his head and looks at him, antennae sway.",
-"2":"The grasshopper in the striped undershirt speaks strictly, his mouth opens and closes, he shakes his raised finger and holds out banknotes, antennae sway.",
+"2":"The grasshopper in the striped undershirt is angry and frowning, with heavy eyebrow ridges and fangs, he scolds strictly, his mouth opens and closes, he shakes his raised finger and holds banknotes, antennae sway.",
 "3":"The grasshopper leans toward the glowing shop window, amazed, mouth opens, eyes widen, snow falls, antennae tremble.",
 "4":"The grasshopper in the black puffer jacket walks confidently forward toward the camera through the doorway, light haze moves behind him.",
 "5":"The grasshopper shouts furiously, mouth opens wide, head shakes, eyes bulge, antennae vibrate.",
@@ -16,7 +16,7 @@ D={"1":"The skinny grasshopper in the brown sweater talks sadly and shakes the e
 torch.set_num_threads(4); t=time.time()
 from diffusers import WanImageToVideoPipeline,WanPipeline,FlowMatchEulerDiscreteScheduler
 class DMD(FlowMatchEulerDiscreteScheduler):  # 3 шага FastWan: 1000, 757, 522, между ними новый шум
-    def set_timesteps(self,n=None,device=None,**k): super().set_timesteps(sigmas=[1.0,.757,.522],device=device)
+    def set_timesteps(self,n=None,device=None,**k): super().set_timesteps(sigmas=[float(os.environ.get('INIT',1.0)),.757,.522],device=device)
 if mode=="text":
     p=WanPipeline.from_pretrained(R,transformer=None,vae=None,torch_dtype=torch.bfloat16)
     with torch.no_grad():
@@ -37,5 +37,12 @@ plan={x["k"]:x["d"] for x in json.load(open(os.path.dirname(os.path.abspath(__fi
 for k in jobs:
     t=time.time(); n=int(np.ceil(plan[k]*24/4))*4+1
     im=Image.open(next(q for q in (f"{K}/{k}cb.png",f"{K}/{k}b.png",f"{K}/{k}.png") if os.path.exists(q))).convert("RGB").resize((w,h),Image.LANCZOS)
-    v=p(image=im,prompt_embeds=torch.load(f"{K}/w{k}.pt"),height=h,width=w,num_frames=n,guidance_scale=1.0,num_inference_steps=3,output_type="np",generator=torch.Generator().manual_seed(int(os.environ.get("SEED",5)))).frames[0]
-    save(v,f"{K}/{k}.mp4"); print(k,n,round(time.time()-t),flush=True)
+    z=None; g=torch.Generator().manual_seed(int(os.environ.get("SEED",5)))
+    if "INIT" in os.environ:  # старт не с чистого шума, а с исходного кадра: лицо героя сохраняется лучше (INIT=0.9–0.95)
+        s0=float(os.environ["INIT"]); x=p.video_processor.preprocess(im,height=h,width=w).to(torch.bfloat16)[:,:,None].repeat(1,1,13,1,1)
+        with torch.no_grad(): e=vae.encode(x).latent_dist.mode().float()
+        c=vae.config; e=(e-torch.tensor(c.latents_mean).view(1,-1,1,1,1))/torch.tensor(c.latents_std).view(1,-1,1,1,1)
+        T=(n-1)//4+1; e=torch.cat([e,e[:,:,-1:].repeat(1,1,T-e.shape[2],1,1)],2)
+        z=(1-s0)*e+s0*torch.randn(e.shape,generator=g)
+    v=p(image=im,latents=z,prompt_embeds=torch.load(f"{K}/w{k}.pt"),height=h,width=w,num_frames=n,guidance_scale=1.0,num_inference_steps=3,output_type="np",generator=g).frames[0]
+    save(v,f"{K}/{k}{os.environ.get('SUF','')}.mp4"); print(k,n,round(time.time()-t),flush=True)
