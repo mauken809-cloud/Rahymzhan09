@@ -1,6 +1,6 @@
 """Оживление кадра: FastWan2.2-TI2V-5B (Apache 2.0) на процессоре.
 python3 dvizh.py text ПАПКА            — тексты (один раз)
-python3 dvizh.py go ПАПКА КАДР СЕК ШИР ВЫС  — ролик ПАПКА/КАДР.mp4"""
+python3 dvizh.py go ПАПКА ШИР ВЫС КАДР [КАДР ...] — ПАПКА/КАДР.mp4, длина из plan.json"""
 import sys,os,time,json,torch,numpy as np
 from PIL import Image
 R="FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers"; mode,K=sys.argv[1:3]
@@ -22,13 +22,20 @@ if mode=="text":
     with torch.no_grad():
         for k,x in D.items(): torch.save(p.encode_prompt(x+E,do_classifier_free_guidance=False,device="cpu")[0],f"{K}/w{k}.pt")
     print("текст",round(time.time()-t)); sys.exit()
-k,sec,w,h=sys.argv[3],float(sys.argv[4]),int(sys.argv[5]),int(sys.argv[6])
+w,h=int(sys.argv[3]),int(sys.argv[4]); jobs=sys.argv[5:]
+import subprocess
+def save(v,path):  # v: (кадры,h,w,3) 0..1
+    a=(np.clip(np.asarray(v),0,1)*255).round().astype(np.uint8)
+    subprocess.run(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{a.shape[2]}x{a.shape[1]}","-r","24","-i","-","-c:v","libx264","-crf","12","-pix_fmt","yuv420p",path],input=a.tobytes(),check=True)
+save(np.random.rand(5,h,w,3),f"{K}/_test.mp4")
 from diffusers import AutoencoderKLWan
-from diffusers.utils import export_to_video
 vae=AutoencoderKLWan.from_pretrained(R,subfolder="vae",torch_dtype=torch.bfloat16)
 p=WanImageToVideoPipeline.from_pretrained(R,vae=vae,text_encoder=None,tokenizer=None,image_encoder=None,image_processor=None,torch_dtype=torch.bfloat16)
 p.scheduler=DMD(shift=1.0,stochastic_sampling=True)
 assert p.config.expand_timesteps
-n=int(np.ceil(sec*24/4))*4+1; im=Image.open(next(q for q in (f"{K}/{k}cb.png",f"{K}/{k}b.png",f"{K}/{k}.png") if os.path.exists(q))).convert("RGB").resize((w,h),Image.LANCZOS)
-v=p(image=im,prompt_embeds=torch.load(f"{K}/w{k}.pt"),height=h,width=w,num_frames=n,guidance_scale=1.0,generator=torch.Generator().manual_seed(5),num_inference_steps=3).frames[0]
-export_to_video(v,f"{K}/{k}.mp4",fps=24,quality=9); print(k,n,round(time.time()-t))
+plan={x["k"]:x["d"] for x in json.load(open(os.path.dirname(os.path.abspath(__file__))+"/plan.json"))}
+for k in jobs:
+    t=time.time(); n=int(np.ceil(plan[k]*24/4))*4+1
+    im=Image.open(next(q for q in (f"{K}/{k}cb.png",f"{K}/{k}b.png",f"{K}/{k}.png") if os.path.exists(q))).convert("RGB").resize((w,h),Image.LANCZOS)
+    v=p(image=im,prompt_embeds=torch.load(f"{K}/w{k}.pt"),height=h,width=w,num_frames=n,guidance_scale=1.0,num_inference_steps=3,output_type="np",generator=torch.Generator().manual_seed(int(os.environ.get("SEED",5)))).frames[0]
+    save(v,f"{K}/{k}.mp4"); print(k,n,round(time.time()-t),flush=True)
