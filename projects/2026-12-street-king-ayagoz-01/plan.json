@@ -1,0 +1,145 @@
+{
+ "title": "STREET.KING АЯГӨЗ · раскадровка · 15 секунд",
+ "source": "Бастапқы/ayagoz-tovar.mp4",
+ "duration": 15,
+ "logo_at": 11,
+ "logo_file": "logo_black_ayagoz.png",
+ "logo_lines": ["Аягөз, Ақтамберді 33", "Қазақстан бойынша жеткізу", "@street.king.semey"],
+ "voice": [],
+ "clips": [
+  {
+   "at": 0,
+   "end": 1.25,
+   "label": "Хук: вывеска ночью",
+   "file": "Бастапқы/ayagoz-vyveska.mov",
+   "from": 9.33,
+   "zoom": [1, 1.01],
+   "center": [0.5, 0.5],
+   "rate": 0.1,
+   "keep_top": 0.785,
+   "sky": true
+  },
+  {
+   "at": 1.25,
+   "end": 2.5,
+   "label": "Наезд на открытую дверь",
+   "file": "Бастапқы/ayagoz-vyveska.mov",
+   "from": 0.8,
+   "zoom": [1.1, 1.9],
+   "center": [0.7, 0.5],
+   "rate": 0.3,
+   "keep_top": 0.785,
+   "sky": true
+  },
+  {
+   "at": 2.5,
+   "end": 4,
+   "label": "Худи крупно",
+   "file": "Бастапқы/ayagoz-tovar.mp4",
+   "from": 6.55,
+   "zoom": [1.27, 1.32],
+   "center": [0.5, 0.4],
+   "rate": 0.8,
+   "keep_top": 0.785
+  },
+  {
+   "at": 4,
+   "end": 5.25,
+   "label": "Куртка на стойке",
+   "file": "Бастапқы/ayagoz-tovar.mp4",
+   "from": 12.6,
+   "zoom": [1.27, 1.35],
+   "center": [0.3, 0.4],
+   "rate": 0.8,
+   "keep_top": 0.785
+  },
+  {
+   "at": 5.25,
+   "end": 6.5,
+   "label": "Зимние куртки",
+   "file": "Бастапқы/ayagoz-tovar.mp4",
+   "from": 15.3,
+   "zoom": [1.27, 1.36],
+   "center": [0.5, 0.6],
+   "rate": 0.5,
+   "keep_top": 0.785
+  },
+  {
+   "at": 6.5,
+   "end": 8,
+   "label": "Худи и двойки",
+   "file": "Бастапқы/ayagoz-tovar.mp4",
+   "from": 19.9,
+   "zoom": [1.27, 1.3],
+   "center": [0.5, 0.4],
+   "rate": 0.8,
+   "keep_top": 0.785
+  },
+  {
+   "at": 8,
+   "end": 9.5,
+   "label": "Кроссовки на полке",
+   "file": "Бастапқы/ayagoz-tovar.mp4",
+   "from": 22.12,
+   "zoom": [1.85, 2.0],
+   "center": [0.36, 0.36],
+   "rate": 0.1,
+   "keep_top": 0.785
+  },
+  {
+   "at": 9.5,
+   "end": 11,
+   "label": "Ароматная зона",
+   "file": "Бастапқы/ayagoz-aromat.mov",
+   "from": 2,
+   "zoom": [1.3, 1.6],
+   "center": [0.42, 0.45],
+   "rate": 1,
+   "keep_top": 0.785
+  },
+  {
+   "at": 11,
+   "end": 15,
+   "label": "Логотип, адрес Аягоза",
+   "logo": true
+  }
+ ],
+ "subs": [
+  {
+   "at": 0.05,
+   "end": 1.25,
+   "lines": ["*АЯГӨЗ!"],
+   "y": 700
+  },
+  {
+   "at": 1.25,
+   "end": 2.5,
+   "lines": ["СТИЛЬ ОСЫ", "*ЕСІКТІҢ АРТЫНДА"]
+  },
+  {
+   "at": 2.6,
+   "end": 4,
+   "lines": ["*ХУДИ"]
+  },
+  {
+   "at": 4.1,
+   "end": 6.5,
+   "lines": ["ЗИМНИЙ", "*КУРТКАЛАР"]
+  },
+  {
+   "at": 6.6,
+   "end": 8,
+   "lines": ["*ДВОЙКАЛАР"]
+  },
+  {
+   "at": 8.1,
+   "end": 9.5,
+   "lines": ["*КРОССОВКАЛАР"]
+  },
+  {
+   "at": 9.6,
+   "end": 11,
+   "lines": ["*ХОШ ИІСТЕР"]
+  }
+ ]
+}

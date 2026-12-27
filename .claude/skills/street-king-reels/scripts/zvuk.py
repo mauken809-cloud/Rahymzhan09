@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Сведение: живая речь + собственный бит (120 BPM). zvuk.py plan.json ГОЛОС.wav ВЫХОД.wav"""
+"""Сведение: живая речь + собственный бит (120 BPM). zvuk.py plan.json ГОЛОС.wav|- ВЫХОД.wav  ('-' = без голоса)"""
 import json,subprocess,sys,tempfile,wave,os
 import numpy as np
 from scipy.signal import butter,sosfilt
@@ -17,8 +17,10 @@ def main(plan,voice,out):
     p=json.load(open(plan,encoding="utf-8")); D=p["duration"]; N=int(D*SR)
     def add(b,x,t,g=1):
         i=int(t*SR); x=x[:max(0,N-i)]; b[i:i+len(x)]+=x*g
-    t=tempfile.mktemp(".wav"); subprocess.run(["ffmpeg","-v","error","-y","-i",voice,"-ac","1","-ar",str(SR),"-af","highpass=f=90",t],check=True)
-    w=wave.open(t); V=np.frombuffer(w.readframes(w.getnframes()),np.int16)/32768; os.remove(t)
+    if voice=="-": V=np.zeros(1); p["voice"]=[]
+    else:
+     t=tempfile.mktemp(".wav"); subprocess.run(["ffmpeg","-v","error","-y","-i",voice,"-ac","1","-ar",str(SR),"-af","highpass=f=90",t],check=True)
+     w=wave.open(t); V=np.frombuffer(w.readframes(w.getnframes()),np.int16)/32768; os.remove(t)
     vo=np.zeros(N)
     for a in p["voice"]:
         x=V[int(a["from"]*SR):int(a["to"]*SR)].copy(); f=int(.025*SR); x[:f]*=np.linspace(0,1,f); x[-2*f:]*=np.linspace(1,0,2*f)

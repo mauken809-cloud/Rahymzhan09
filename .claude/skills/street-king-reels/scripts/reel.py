@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """reel.py board plan.json ВЫХОД.jpg | reel.py render plan.json ЗВУК.wav ВЫХОД.mp4   (запускать из корня репозитория)"""
-import json,os,subprocess,sys,tempfile
+import functools,json,os,subprocess,sys,tempfile
 import cv2,numpy as np
 from PIL import Image,ImageDraw,ImageFont
 HERE=os.path.dirname(os.path.abspath(__file__)); FD=os.path.join(HERE,"../../montazh-pro/fonts/")
 W,H=1080,1920; GOLD=(232,184,86); WHITE=(255,255,255); FPS=30
-yy,xx=np.mgrid[0:H,0:W].astype(np.float32); SG=(1-.45*np.exp(-((yy-1290)/210)**2))[...,None]
-LG=cv2.imread(os.path.join(HERE,"../assets/logo_black.png")).astype(np.float32)
+yy,xx=np.mgrid[0:H,0:W].astype(np.float32)
+def shade(y): return (1-.45*np.exp(-((yy-y)/210)**2))[...,None]
+@functools.lru_cache
+def load_logo(f): return cv2.imread(os.path.join(HERE,"../assets",f)).astype(np.float32)
 def font(n,s): return ImageFont.truetype(f"{FD}Montserrat-{n}.ttf",int(s))
 def fit(t,n,s,mw):
     while font(n,s).getlength(t)>mw: s-=2
@@ -15,22 +17,22 @@ def grade(im):
     x=im.astype(np.float32)/255; l=(x*np.array([.114,.587,.299],np.float32)).sum(2,keepdims=True)
     x=np.clip(l+(x-l)*.98,0,1); x=x*x*(3-2*x)*.28+x*.72
     return np.clip(x*np.array([.97,1.,1.025],np.float32),0,1)*255
-def crop(fr,z,cx,cy,lim):
-    h,w=fr.shape[:2]; lim=int(h*lim); ch=min(h/z,lim,w*H/W); cw=ch*W/H
-    x0=np.clip(cx*w-cw/2,0,w-cw); y0=np.clip(cy*h-ch/2,0,lim-ch)
+def crop(fr,z,cx,cy,lim,sky=False):
+    h,w=fr.shape[:2]; lim=int(h*lim); ch=min(h/z,h if sky else lim,w*H/W); cw=ch*W/H
+    x0=np.clip(cx*w-cw/2,0,w-cw); y0=lim-ch if sky else np.clip(cy*h-ch/2,0,lim-ch)
     o=cv2.warpAffine(fr,np.float32([[W/cw,0,-x0*W/cw],[0,H/ch,-y0*H/ch]]),(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
     return cv2.addWeighted(o,1.45,cv2.GaussianBlur(o,(0,0),2.2),-.45,0)
 def over(im,draw):
     L=Image.new("RGBA",(W,H),(0,0,0,0)); draw(ImageDraw.Draw(L)); return Image.alpha_composite(im.convert("RGBA"),L).convert("RGB")
-def sub(im,lines,p):
+def sub(im,lines,p,yc=1290):
     e=min(1,p/.12); k=.9+.1*e
     def dr(d):
-        ls=[(t.strip("*"),t.startswith("*")) for t in lines]; fs=[fit(t,"Black",int(112*k),int(900*k)) for t,_ in ls]; y=1290-sum(f.size*1.1 for f in fs)/2
+        ls=[(t.strip("*"),t.startswith("*")) for t in lines]; fs=[fit(t,"Black",int(112*k),int(900*k)) for t,_ in ls]; y=yc-sum(f.size*1.1 for f in fs)/2
         for (t,g),f in zip(ls,fs):
             d.text((540,y+5),t,font=f,fill=(0,0,0,int(120*e)),anchor="ma"); d.text((540,y),t,font=f,fill=(GOLD if g else WHITE)+(int(255*e),),anchor="ma"); y+=f.size*1.1
     return over(im,dr)
-def logo(p,lines):
-    a=min(1,p/.4); M=cv2.getRotationMatrix2D((540,800),0,.86+.06*np.exp(-p/.5)); M[1,2]-=110
+def logo(p,lines,file="logo_black.png"):
+    LG=load_logo(file); a=min(1,p/.4); M=cv2.getRotationMatrix2D((540,800),0,.86+.06*np.exp(-p/.5)); M[1,2]-=110
     x=cv2.warpAffine(LG,M,(W,H)); sw=np.exp(-((xx+yy*.35-p*700)/130)**2)[...,None]
     im=Image.fromarray(np.clip(x*a*(1+.7*sw),0,255)[...,::-1].astype(np.uint8)); b=max(0,min(1,(p-.3)/.3))
     st=(("Black",88,1225,WHITE),("Bold",54,1350,(225,225,225)),("Bold",58,1445,GOLD))
@@ -39,11 +41,11 @@ def logo(p,lines):
     return over(im,dr)
 def at(p,t): return next((c for c in p["clips"] if c["at"]<=t+1e-6<c["end"]),p["clips"][-1])
 def comp(p,fr,c,t):
-    if c.get("logo"): return logo(t-c["at"],p["logo_lines"])
+    if c.get("logo"): return logo(t-c["at"],p["logo_lines"],p.get("logo_file","logo_black.png"))
     u=(t-c["at"])/(c["end"]-c["at"]); z0,z1=c.get("zoom",[1,1.05]); cx,cy=c.get("center",[.5,.4])
-    x=grade(crop(fr,z0+(z1-z0)*u,cx,cy,c.get("keep_top",1))); s=next((k for k in p["subs"] if k["at"]<=t<k["end"]),None)
-    if s: x=x*SG
-    im=Image.fromarray(np.clip(x,0,255)[...,::-1].astype(np.uint8)); return sub(im,s["lines"],t-s["at"]) if s else im
+    x=grade(crop(fr,z0+(z1-z0)*u,cx,cy,c.get("keep_top",1),c.get("sky",False))); s=next((k for k in p["subs"] if k["at"]<=t<k["end"]),None)
+    if s: x=x*shade(s.get('y',1290))
+    im=Image.fromarray(np.clip(x,0,255)[...,::-1].astype(np.uint8)); return sub(im,s["lines"],t-s["at"],s.get("y",1290)) if s else im
 class Src:
     def __init__(s): s.f=None
     def get(s,path,sec):
