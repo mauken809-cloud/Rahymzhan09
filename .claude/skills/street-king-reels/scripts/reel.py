@@ -32,8 +32,8 @@ def sub(im,lines,p,yc=1290):
             d.text((540,y+5),t,font=f,fill=(0,0,0,int(120*e)),anchor="ma"); d.text((540,y),t,font=f,fill=(GOLD if g else WHITE)+(int(255*e),),anchor="ma"); y+=f.size*1.1
     return over(im,dr)
 def logo(p,lines,file="logo_black.png"):
-    LG=load_logo(file); a=min(1,p/.4); M=cv2.getRotationMatrix2D((540,800),0,.86+.06*np.exp(-p/.5)); M[1,2]-=110
-    x=cv2.warpAffine(LG,M,(W,H)); sw=np.exp(-((xx+yy*.35-p*700)/130)**2)[...,None]
+    LG=load_logo(file); a=min(1,p/.4); M=cv2.getRotationMatrix2D((540,800),0,.84+.06*np.exp(-p/.5)+.022*p); M[1,2]-=110
+    x=cv2.warpAffine(LG,M,(W,H)); sw=np.exp(-((xx+yy*.35-(p%2)*1100+100)/130)**2)[...,None]
     im=Image.fromarray(np.clip(x*a*(1+.7*sw),0,255)[...,::-1].astype(np.uint8)); b=max(0,min(1,(p-.3)/.3))
     st=(("Black",88,1225,WHITE),("Bold",54,1350,(225,225,225)),("Bold",58,1445,GOLD))
     def dr(d):
@@ -42,15 +42,22 @@ def logo(p,lines,file="logo_black.png"):
 def at(p,t): return next((c for c in p["clips"] if c["at"]<=t+1e-6<c["end"]),p["clips"][-1])
 def comp(p,fr,c,t):
     if c.get("logo"): return logo(t-c["at"],p["logo_lines"],p.get("logo_file","logo_black.png"))
-    u=(t-c["at"])/(c["end"]-c["at"]); z0,z1=c.get("zoom",[1,1.05]); cx,cy=c.get("center",[.5,.4])
+    u=(t-c["at"])/(c["end"]-c["at"]); z0,z1=c.get("zoom",[1,1.05]); cx,cy=c.get("center",[.5,.4]); ex,ey=c.get("center_to",[cx,cy]); cx+=(ex-cx)*u; cy+=(ey-cy)*u
     x=grade(crop(fr,z0+(z1-z0)*u,cx,cy,c.get("keep_top",1),c.get("sky",False))); s=next((k for k in p["subs"] if k["at"]<=t<k["end"]),None)
     if s: x=x*shade(s.get('y',1290))
     im=Image.fromarray(np.clip(x,0,255)[...,::-1].astype(np.uint8)); return sub(im,s["lines"],t-s["at"],s.get("y",1290)) if s else im
+def cfr(path):
+    """Телефонное видео идёт с плавающей частотой: приводим к ровным 60 к/с, иначе движение дёргается."""
+    out=os.path.join(".montazh/cfr",os.path.splitext(os.path.basename(path))[0]+f"-{os.path.getsize(path)}.mp4")
+    if not os.path.exists(out):
+        os.makedirs(".montazh/cfr",exist_ok=True); tmp=f"{out}.{os.getpid()}.mp4"
+        subprocess.run(["ffmpeg","-v","error","-y","-i",path,"-an","-vf","fps=60","-c:v","libx264","-preset","veryfast","-crf","12","-g","30","-pix_fmt","yuv420p",tmp],check=True); os.replace(tmp,out)
+    return out
 class Src:
     def __init__(s): s.f=None
     def get(s,path,sec):
         if path!=s.f:
-            s.cap=cv2.VideoCapture(path); assert s.cap.isOpened(),"нет файла: "+path; s.f=path; s.fps=s.cap.get(5); s.pos=None; s.fr=None
+            s.cap=cv2.VideoCapture(cfr(path)); assert s.cap.isOpened(),"нет файла: "+path; s.f=path; s.fps=s.cap.get(5); s.pos=None; s.fr=None
         j=round(sec*s.fps)
         if s.pos is None or j<s.pos or j-s.pos>40: s.cap.set(cv2.CAP_PROP_POS_FRAMES,j); s.pos=j-1
         while s.pos<j:
@@ -72,6 +79,7 @@ def part(p,a,b,out):
     f.stdin.close(); sys.exit(f.wait())
 def render(plan,p,snd,out):
     n=round(p["duration"]*FPS); k=min(4,os.cpu_count() or 1); T=tempfile.mkdtemp(); E=[n*i//k for i in range(k+1)]
+    [cfr(x) for x in {c.get("file",p["source"]) for c in p["clips"] if not c.get("logo")}]
     ps=[subprocess.Popen([sys.executable,__file__,"part",plan,str(E[i]),str(E[i+1]),f"{T}/{i}.mp4"]) for i in range(k)]
     if any([q.wait() for q in ps]): sys.exit("рендер не удался")
     open(T+"/l.txt","w").write("".join(f"file {i}.mp4\n" for i in range(k)))

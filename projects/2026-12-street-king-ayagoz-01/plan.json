@@ -12,10 +12,10 @@
    "end": 1.25,
    "label": "Хук: вывеска ночью",
    "file": "Бастапқы/ayagoz-vyveska.mov",
-   "from": 9.33,
-   "zoom": [1, 1.01],
+   "from": 9.0,
+   "zoom": [1, 1.06],
    "center": [0.5, 0.5],
-   "rate": 0.1,
+   "rate": 1,
    "keep_top": 0.785,
    "sky": true
   },
@@ -24,22 +24,23 @@
    "end": 2.5,
    "label": "Наезд на открытую дверь",
    "file": "Бастапқы/ayagoz-vyveska.mov",
-   "from": 0.8,
+   "from": 0.5,
    "zoom": [1.1, 1.9],
-   "center": [0.7, 0.5],
-   "rate": 0.3,
+   "center": [0.66, 0.5],
+   "rate": 0.5,
    "keep_top": 0.785,
-   "sky": true
+   "sky": true,
+   "center_to": [0.55, 0.5]
   },
   {
    "at": 2.5,
    "end": 4,
    "label": "Худи крупно",
    "file": "Бастапқы/ayagoz-tovar.mp4",
-   "from": 6.55,
+   "from": 6.7,
    "zoom": [1.27, 1.32],
    "center": [0.5, 0.4],
-   "rate": 0.8,
+   "rate": 1,
    "keep_top": 0.785
   },
   {
@@ -50,7 +51,7 @@
    "from": 12.6,
    "zoom": [1.27, 1.35],
    "center": [0.3, 0.4],
-   "rate": 0.8,
+   "rate": 1,
    "keep_top": 0.785
   },
   {
@@ -58,21 +59,22 @@
    "end": 6.5,
    "label": "Зимние куртки",
    "file": "Бастапқы/ayagoz-tovar.mp4",
-   "from": 15.3,
+   "from": 15.0,
    "zoom": [1.27, 1.36],
-   "center": [0.5, 0.6],
-   "rate": 0.5,
-   "keep_top": 0.785
+   "center": [0.6, 0.6],
+   "rate": 1,
+   "keep_top": 0.785,
+   "center_to": [0.45, 0.6]
   },
   {
    "at": 6.5,
    "end": 8,
    "label": "Худи и двойки",
    "file": "Бастапқы/ayagoz-tovar.mp4",
-   "from": 19.9,
+   "from": 19.4,
    "zoom": [1.27, 1.3],
    "center": [0.5, 0.4],
-   "rate": 0.8,
+   "rate": 1,
    "keep_top": 0.785
   },
   {
@@ -80,22 +82,36 @@
    "end": 9.5,
    "label": "Кроссовки на полке",
    "file": "Бастапқы/ayagoz-tovar.mp4",
-   "from": 22.12,
-   "zoom": [1.85, 2.0],
-   "center": [0.36, 0.36],
-   "rate": 0.1,
-   "keep_top": 0.785
+   "from": 21.95,
+   "zoom": [1.75, 1.85],
+   "center": [0.27, 0.36],
+   "rate": 0.5,
+   "keep_top": 0.785,
+   "center_to": [0.73, 0.36]
   },
   {
    "at": 9.5,
-   "end": 11,
+   "end": 10.25,
    "label": "Ароматная зона",
    "file": "Бастапқы/ayagoz-aromat.mov",
    "from": 2,
-   "zoom": [1.3, 1.6],
-   "center": [0.42, 0.45],
+   "zoom": [1.3, 1.5],
+   "center": [0.42, 0.3],
    "rate": 1,
-   "keep_top": 0.785
+   "keep_top": 0.785,
+   "center_to": [0.42, 0.45]
+  },
+  {
+   "at": 10.25,
+   "end": 11,
+   "label": "Ароматы, ближе",
+   "file": "Бастапқы/ayagoz-aromat.mov",
+   "from": 2,
+   "zoom": [2.0, 2.35],
+   "center": [0.4, 0.6],
+   "rate": 1,
+   "keep_top": 0.785,
+   "center_to": [0.5, 0.62]
   },
   {
    "at": 11,
