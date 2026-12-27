@@ -26,7 +26,7 @@ def label(words,size=88):
     return im
 def small(t,y,size,col="white"):
     im=Image.new("RGBA",(W,HH)); ImageDraw.Draw(im).text((W/2,y),t,font=F(size),fill=col,stroke_width=5,stroke_fill="black",anchor="mm"); return im
-SHOP=small("STREET.KING",330,110,"#E8B04B"); END=[small("Шәкәрім 1, Семей",1480,62),small("@street.king.semey",1575,54,"#E8B04B")]
+SHOP=small("STREET.KING",200,110,"#E8B04B"); END=[small("Шәкәрім 1, Семей",1480,62),small("@street.king.semey",1575,54,"#E8B04B")]
 def frames(k):
     w,h=map(int,subprocess.check_output(["ffprobe","-v","error","-select_streams","v","-show_entries","stream=width,height","-of","csv=p=0",f"{K}/{k}.mp4"],text=True).strip().split(",")[:2])
     b=subprocess.check_output(["ffmpeg","-v","error","-i",f"{K}/{k}.mp4","-f","rawvideo","-pix_fmt","rgb24","-"]); v=np.frombuffer(b,np.uint8).reshape(-1,h,w,3)
@@ -54,6 +54,6 @@ for s in P:
             if s["k"]=="4": im.paste(SHOP,(0,0),SHOP)
             for a,b,l in ch:
                 if a<=t<b:
-                    q=min(1,(t-a)/.1); q=.75+.25*q; l2=l.resize((int(W*q),int(260*q)),Image.BICUBIC); im.paste(l2,((W-l2.width)//2,1330+(260-l2.height)//2),l2)
+                    q=min(1,(t-a)/.1); q=.75+.25*q; l2=l.resize((int(W*q),int(260*q)),Image.BICUBIC); im.paste(l2,((W-l2.width)//2,(1110 if s["k"]=="8" else 1330)+(260-l2.height)//2),l2)
         e.stdin.write(im.tobytes())
 e.stdin.close(); sys.exit(e.wait())
