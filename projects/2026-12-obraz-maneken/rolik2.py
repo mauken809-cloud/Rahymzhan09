@@ -29,27 +29,41 @@ def belt(im,t):
     for i in range(3):
         v=((i+t*1.1)%3)/3; y=top+(bot-top)*v**1.25; cv2.line(im,(int(560-hw(y)),int(y)),(int(560+hw(y)),int(y)),(38,37,37),2,cv2.LINE_AA)
     cv2.fillPoly(im,[np.int32([[560-hw(bot)-52,bot],[560+hw(bot)+52,bot],[560+hw(bot)+48,bot+46],[560-hw(bot)-48,bot+46]])],(38,36,36),cv2.LINE_AA); cv2.rectangle(im,(420,bot+14),(520,bot+32),(210,210,214),-1)
-CR=dict.fromkeys(("dene","aq","qara","kok"),646); IN={"dene":74,"aq":34,"qara":80,"kok":80}
+CR=dict.fromkeys(("dene","aq","qara","kok"),646); CR["al"]=766; IN={"dene":74,"aq":34,"qara":80,"kok":80,"al":34}
 Y,Xx=np.mgrid[:SH,:SW].astype(np.float32); U=Xx-500
 def walk(s,t,n):
     """Ноги — отдельные слои: передняя идёт по центру и ниже, задняя поднимается и уходит в тень; таз и плечи качаются навстречу."""
-    ph=2*np.pi*t*.92; yh=640.; k=np.clip((Y-yh)/560,0,1.25); hip=np.exp(-((Y-650)/140)**2); up=1-np.clip((Y-500)/240,0,1); sw=np.sin(ph)
-    gx=-(sw*15*hip+(sw*5)*up+sw*9*k*(1-hip)*0); gy=np.cos(2*ph)*10*(1-k.clip(0,1)*.6)-sw*U*.045*np.exp(-((Y-300)/110)**2)*(np.abs(U)<230)+sw*U*.05*np.exp(-((Y-640)/90)**2)
+    ph=2*np.pi*t*.90; yh=640.; k=np.clip((Y-yh)/560,0,1.25); hip=np.exp(-((Y-650)/140)**2); up=1-np.clip((Y-500)/240,0,1); sw=np.sin(ph)
+    gx=-(sw*15*hip+(sw*5)*up+sw*9*k*(1-hip)*0); gy=np.cos(2*ph)*10*(1-k.clip(0,1)*.6)-sw*U*.06*np.exp(-((Y-300)/110)**2)*(np.abs(U)<230)+sw*U*.05*np.exp(-((Y-640)/90)**2)
     out=None; pm=s.copy(); order=(1,-1) if np.cos(ph)>0 else (-1,1); L={}
     for q in(-1,1):
         c=np.cos(ph+(0 if q>0 else np.pi)); z=np.sin(ph+(0 if q>0 else np.pi)); f=c   # c=+1 нога впереди, −1 сзади; z>0 — перенос
-        lift=np.clip(z,0,1)*46; fore=34*f; mx=Xx+gx.copy(); my=Y+gy.copy(); my+=k**1.35*(lift-fore+14); mx+=q*k*(IN[n]*(1-.55*np.clip(z,0,1)))-q*np.clip(z,0,1)*15*np.exp(-((Y-930)/140)**2); sc=1+.07*f*k; cx=500+q*(125-IN[n]*k); mx=np.where(k>0,cx+(mx-q*IN[n]*k-(cx-0)+0)/sc+q*IN[n]*k,mx)
-        a=np.clip((np.abs(U)-120)/60,0,1)*np.clip((Y-300)/320,0,1)*(1-np.clip((Y-770)/50,0,1)); sg=np.sign(U); sa=np.sin(ph)*sg; my+=-a*(-sa)*46*(n!="aq")+a*sa*14*(n=="aq"); mx+=a*sg*np.abs(sa)*10
-        m=pm.copy(); m[...,3]*=1-np.clip((Y-CR[n])/6,0,1)*(U*q<0); m[...,:3]*=m[...,3:]; o=cv2.remap(m.astype(np.float32),mx.astype(np.float32),my.astype(np.float32),cv2.INTER_LINEAR)
+        lift=np.clip(z,0,1)*56; fore=46*f; mx=Xx+gx.copy(); my=Y+gy.copy(); my+=k**1.35*(lift-fore+14); mx+=q*k*(IN[n]*(1-.55*np.clip(z,0,1)))-q*np.clip(z,0,1)*15*np.exp(-((Y-930)/140)**2); sc=1+.09*f*k; cx=500+q*(125-IN[n]*k); mx=np.where(k>0,cx+(mx-q*IN[n]*k-(cx-0)+0)/sc+q*IN[n]*k,mx)
+        a=(n!="al")*np.clip((np.abs(U)-120)/60,0,1)*np.clip((Y-300)/320,0,1)*(1-np.clip((Y-770)/50,0,1)); sg=np.sign(U); sa=np.sin(ph)*sg; my+=-a*(-sa)*58*(n!="aq")+a*sa*14*(n=="aq"); mx+=a*sg*np.abs(sa)*10
+        m=pm.copy(); m[...,3]*=1-np.clip((Y-CR[n])/6,0,1)*(U*q<0) if n!="al" else np.where(Y>CR[n],U*q>0,U*q>-45); m[...,:3]*=m[...,3:]; o=cv2.remap(m.astype(np.float32),mx.astype(np.float32),my.astype(np.float32),cv2.INTER_LINEAR)
         o[...,:3]*=(1-np.clip(-f,0,1)*.38*np.clip((Y-760)/260,0,1)-.10*np.clip(z,0,1)*np.clip((Y-900)/200,0,1))[...,None]; L[q]=(f,o)
     b,f=sorted(L.values(),key=lambda v:v[0]); b,f=b[1],f[1]; return b*(1-f[...,3:])+f
+def body3(L,t):
+    """Слоистая фигура: шаг ног из walk(), плечи навстречу тазу, руки машут от плеча в противофазе с ногами."""
+    o=walk(L["l"],t,"al"); ph=2*np.pi*t*.90; sw=np.sin(ph); up=1-np.clip((Y-500)/240,0,1); hip=np.exp(-((Y-650)/140)**2)
+    gx=-(sw*15*hip+sw*5*up); gy=np.cos(2*ph)*10*(1-np.clip((Y-640)/560,0,1)*.6)-sw*U*.06*np.exp(-((Y-300)/110)**2)*(np.abs(U)<230)+sw*U*.05*np.exp(-((Y-640)/90)**2)
+    def add(o,s,M=None,sh=1):
+        q=s.copy(); q[...,:3]*=q[...,3:]*sh
+        if M is not None: q=cv2.warpAffine(q.astype(np.float32),M,(SW,SH),flags=cv2.INTER_LINEAR)
+        q=cv2.remap(q.astype(np.float32),(Xx+gx-20*np.clip((640-Y)/560,0,1)).astype(np.float32),(Y+gy).astype(np.float32),cv2.INTER_LINEAR); return o*(1-q[...,3:])+q
+    A=[]
+    for q,(px,py) in((-1,(345,290)),(1,(632,290))):
+        fw=-np.cos(ph+(0 if q>0 else np.pi)); rot=np.deg2rad(q*(3.6*fw-.8)); ys=1-.075*max(fw,0)-.05*max(-fw,0); xs=1+.05*fw; c,s=np.cos(rot),np.sin(rot); R2=np.float32([[c,-s],[s,c]])@np.diag([xs,ys]).astype(np.float32); A.append((fw,L[q],np.float32(np.c_[R2,np.float32([px,py])-R2@np.float32([px,py])])))
+    A.sort(key=lambda v:v[0]); o=add(o,L["t"])
+    for fw,l,M in A: o=add(o,l,M,1+.10*fw)
+    return o
 F=ST=None
 def frame(t):
     global F,ST
-    if F is None: F=figures(); ST=stage()
+    if F is None: F=figures(); F["al"]=__import__("aldy").layers(D+"/img/aldy-qiylgan.png",F["dene"]); ST=stage()
     c=next((c for c in p["clips"] if c["at"]<=t+1e-6<c["end"]),None)
     if c is None: return np.asarray(logo(t-p["logo_at"],p["logo_lines"]).convert("RGB"))[...,::-1]
-    im=ST.copy(); belt(im,t); z=1.13; sp=cv2.warpAffine(walk(F[c["look"]],t,c["look"]),np.float32([[z,0,560-500*z],[0,z,1768-1240*z]]),(W,H),flags=cv2.INTER_LINEAR)
+    im=ST.copy(); belt(im,t); z=1.13; sp=cv2.warpAffine(body3(F["al"],t) if c["look"]=="al" else walk(F[c["look"]],t,c["look"]),np.float32([[z,0,560-500*z],[0,z,1768-1240*z]]),(W,H),flags=cv2.INTER_LINEAR)
     sd=cv2.GaussianBlur(np.clip(cv2.warpAffine(sp[...,3],np.float32([[1,0,0],[0,.10,1755-.10*1768]]),(W,H)),0,1),(0,0),13); im*=(1-.55*sd)[...,None]; wl=cv2.GaussianBlur(cv2.resize(sp[...,3],(270,480)),(0,0),14); im*=(1-.16*cv2.resize(wl,(W,H)))[...,None]
     a=sp[...,3:]; lit=1.05+.22*np.clip((560-np.arange(W))/500,-1,1); im=im*(1-a)+sp[...,:3]*lit[None,:,None]+a*np.float32([5,7,9])
     e=c["end"]-t
@@ -61,7 +75,7 @@ def frame(t):
 R.frame=frame
 if __name__=="__main__":
     m,out=sys.argv[1:3]
-    if m=="board": T=[.3,.57,.84,1.1,1.38,3.4,4.3,5.2,7.1,7.4,7.65,10.4,10.9,11.2,13.8]; cv2.imwrite(out,np.vstack([np.hstack([cv2.copyMakeBorder(cv2.resize(frame(t),(360,640),interpolation=cv2.INTER_AREA),7,7,7,7,0) for t in T[i:i+5]]) for i in(0,5,10)]),[1,92])
+    if m=="board": T=[.3,.57,.84,1.1,4.3,5.2,6.7,6.98,7.26,7.54,7.82,8.2,10.4,10.9,13.8]; cv2.imwrite(out,np.vstack([np.hstack([cv2.copyMakeBorder(cv2.resize(frame(t),(360,640),interpolation=cv2.INTER_AREA),7,7,7,7,0) for t in T[i:i+5]]) for i in(0,5,10)]),[1,92])
     if m=="part":
         a,b=map(int,sys.argv[3:5]); cv2.setNumThreads(1); e=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s",f"{W}x{H}","-r","30","-i","-","-c:v","libx264","-preset","veryfast","-crf","14","-pix_fmt","yuv420p",out],stdin=subprocess.PIPE)
         for i in range(a,b): e.stdin.write(np.ascontiguousarray(frame(i/30)).tobytes())
