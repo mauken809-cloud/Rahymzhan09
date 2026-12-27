@@ -12,20 +12,20 @@ ASR=WhisperModel("small",compute_type="int8",local_files_only=True,cpu_threads=1
 def norm(x): return re.sub(r"[^а-яәғқңөұүһі]","",x.lower())
 def say(t,who):
     best=(-1,None,"")
-    for _ in range(4):
+    for _ in range(6):
         a=say1(t,who); x=np.interp(np.arange(0,len(a),R/16000),np.arange(len(a)),a); x=np.pad(x,8000).astype(np.float32)
         h="".join(z.text for z in ASR.transcribe(x,language="kk",beam_size=1)[0]); q=difflib.SequenceMatcher(None,norm(h),norm(t)).ratio()
         if q>best[0]: best=(q,a,h)
     print(round(best[0],2),t,"→",best[2],flush=True); return best[1]
 def say1(t,who):  # высота и подача под характер примера: старший хрипловатый, в гневе срывается на крик
     ang=who=="A" and t.rstrip()[-2:]=="?!" or t.startswith("Тоқта")
-    sp,ls,pit,dr=(1,1.8,1.6,1.8) if ang else (1,1.35,1.35,1.4) if who=="A" else (0,1.15,1.25,1.3)
+    sp,ls,pit,dr=(1,1.75,1.45,1.6) if ang else (1,1.4,1.25,1.2) if who=="A" else (0,1.25,1.15,1.1)
     f=g+"/_t.wav"
     with wave.open(f,"wb") as w: v.synthesize_wav(t,w,syn_config=SynthesisConfig(speaker_id=sp,length_scale=ls))
     w=wave.open(f); a=np.frombuffer(w.readframes(w.getnframes()),np.int16)/32768; n=int(len(a)/w.getframerate()*R/pit)
     a=np.interp(np.linspace(0,len(a)-1,n),np.arange(len(a)),a)
     i=np.where(abs(a)>.02)[0]; a=a[i[0]:i[-1]+int(.05*R)]; a=a/abs(a).max(); a=np.tanh(a*dr)/np.tanh(dr)
-    if who=="A": a=a*(1+.12*np.sin(2*np.pi*(38 if ang else 31)*np.arange(len(a))/R))  # хрипотца
+    if who=="A": a=a*(1+.06*np.sin(2*np.pi*(38 if ang else 31)*np.arange(len(a))/R))  # хрипотца
     return a/abs(a).max()*(.85 if ang else .72)
 T=[];t=0;L=[]
 for k,who,tx,mn,pre in S:
