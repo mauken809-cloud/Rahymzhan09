@@ -19,7 +19,7 @@ for i,s in enumerate(P):
     x=pad+(i%5)*(w+pad); y=pad+(i//5)*(h+top+pad)
     im=Image.open(LOGO if s["k"]=="F" else f"{K}/{s['k']}.png").convert("RGB").resize((w,h),Image.LANCZOS); C.paste(im,(x,y+top))
     d.text((x,y+4),f"{i+1}. {note[s['k']]}",font=F(24),fill="#E8B04B"); d.text((x,y+36),f"{s['t0']:.1f}–{s['t0']+s['d']:.1f} с",font=F(20),fill="#aaa")
-    t=s["text"] or {"4":"STREET.KING","F":"Шәкәрім 1, Семей  @street.king.semey"}[s["k"]]
+    t=(s["text"] if s["k"]!="F" else "") or {"4":"STREET.KING","F":"Шәкәрім 1, Семей  @street.king.semey"}[s["k"]]
     f=F(30); L=wrap(d,t,f,w-50); yy=y+top+h-60-40*len(L)
     for l in L: d.text((x+w/2,yy),l,font=f,fill="white" if s["who"]!="A" else "#FFD60A",stroke_width=4,stroke_fill="black",anchor="ma"); yy+=40
 C.save(out,quality=90)
