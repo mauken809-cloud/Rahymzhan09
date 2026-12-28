@@ -48,7 +48,7 @@ for s in P:
                 if u>.5+.25*j: im.paste(l,(0,0),l)
         else:
             im=Image.fromarray(fr[min(i,len(fr)-1)])
-            z=1.0+(.10*math.exp(-u*9) if s["k"] in "457" else 0)
+            z=1.0+(.10*math.exp(-u*9) if s["k"] in "457" else 0)+(.05*u if s["k"]=="4" else 0)
             w,h=im.width/z,im.height/z; x,y=(im.width-w)/2,(im.height-h)/2
             im=im.resize((W,HH),Image.LANCZOS,box=(x,y,x+w,y+h))
             if s["k"]=="4": im.paste(SHOP,(0,0),SHOP)
