@@ -86,3 +86,12 @@ for k,m in {
 _f("1b",1,f"Seen from behind, {Y}, with a backpack, standing on a snowy river embankment beside a simple metal railing in winter dusk, wide frozen river, on the far bank a row of plain nine-storey Soviet panel apartment blocks with warm lit windows, snowflakes in the air. No bridge.")
 _m("1b","The young man stands still looking across the frozen river, wind gently moves his coat, snow falls, very slow camera push in, stable, calm.")
 _m("6d","The camera glides very slowly forward in an empty store interior. Nobody in the room, empty, still, clothes hang motionless.")
+CALM="Relaxed natural almond-shaped eyes, soft gentle calm gaze, eyelids relaxed, even soft light on both eyes, natural brown irises, lips closed."
+_f("7e",1,f"Close-up chest-up portrait of {M}, standing in a dark luxury menswear store with warm golden shelf lights blurred behind him, looking calmly slightly past the camera with a subtle warm smile. {CALM}")
+_f("1c",1,f"Close-up portrait of {Y}, on a snowy city street at night, golden bokeh street lamps behind, looking ahead into the distance with quiet hope. {CALM}")
+_f("6a",1,f"Waist-up shot of {M}, walking toward the camera through a dark corridor with vertical golden light lines, confident calm expression. {CALM}")
+_m("7e","The man stands calmly with a steady relaxed gaze and a subtle smile, breathing softly, his eyes stay relaxed and still, very slow camera push in, stable.")
+_m("1c","He breathes softly and looks calmly into the distance, his eyes stay relaxed and still, snow falls, golden bokeh, very slow camera push in, stable.")
+_m("6a","The man walks slowly and confidently toward the camera with a steady calm gaze, eyes relaxed, coat moving naturally, camera tracks backward smoothly.")
+_m("3e","The young man looks at the camera with a steady determined calm gaze, eyes open and relaxed, breathing softly, very slow camera push in, stable.")
+_m("3d","The young man sits still by the rainy window with hands clasped, looking down calmly, eyes lowered, breathing slowly, rain runs down the glass, very slow camera push in, stable.")
