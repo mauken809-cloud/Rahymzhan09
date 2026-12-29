@@ -9,19 +9,33 @@ EDL=[(0,1.0,None,0,1,1),(1.0,2.0,"h1",.3,1.12,1.0),(2.0,3.0,"6d",.2,1.0,1.18),
 (3.0,5.4,"1a",0,1,1.05),(5.4,7.5,"1b",0,1.05,1),(7.5,9.6,"1c",0,1,1.06),(9.6,12.2,"1b",.6,1.35,1.42),(12.2,15,"1d",0,1.06,1),
 (15,17.0,"2b",0,1,1.04),(17.0,19.1,"2a",0,1.03,1.08),(19.1,20.7,"2c",.2,1,1.05),(20.7,22.2,"2d",.1,1,1.05),(22.2,24,"2e",.1,1.0,1.07),
 (24,26.2,"3a",0,1,1.05),(26.2,28.2,"3c",0,1.05,1),(28.2,30.3,"3b",0,1,1.06),(30.3,33.0,"3d",0,1,1.07),(33.0,36,"3e",0,1,1.08),
-(36,38.3,"4a",0,1.05,1),(38.3,40.3,"4b",0,1,1.04),(40.3,42.1,"4c",.1,1.03,1),(42.1,44.1,"4d",0,1,1.05),(44.1,45,"4e",.3,1,1.04),
+(36,37.8,"4a",0,1.05,1),(37.8,39.0,"4b",.3,1,1.04),(39.0,40.1,"4c",.1,1.03,1),(40.1,43.2,"4d",0,1,1.07),(43.2,45,"4e",.0,1,1.05),
 (45,47.2,"5a",0,1,1.05),(47.2,49.1,"5b",.1,1.04,1),(49.1,51.2,"5c",0,1,1.05),(51.2,54,"5d",0,1,1.08),
-(54,55.5,"6a",0,1,1.05),(55.5,56.625,"6b",.2,1,1.05),(56.625,57.75,"6c",.5,1.05,1),(57.75,59.25,"6d",.6,1,1.06),(59.25,60.75,"6e",.2,1,1.04),(60.75,61.875,"6f",.4,1.02,1.08),(61.875,63,"2d",1.0,1.15,1.05),(63,64.125,"6g",.3,1,1.06),(64.125,66,"6a",.55,1.18,1.3),
-(66,68.0,"7a",0,1,1.05),(68.0,70.0,"7b",0,1,1.05),(70.0,72.4,"7c",0,1,1.06),(72.4,75,"7d",0,1,1.08),
+(54,55.5,"6a",0,1,1.05),(55.5,56.625,"6b",.2,1,1.05),(56.625,57.75,"6c",.5,1.05,1),(57.75,59.25,"6d",.6,1,1.06),(59.25,60.75,"6e",.2,1,1.04),(60.75,61.875,"6f",0,1.02,1.08),(61.875,63,"2d",1.0,1.15,1.05),(63,64.125,"6g",.3,1,1.06),(64.125,66,"6a",.55,1.18,1.3),
+(66,68.0,"7c",0,1,1.05),(68.0,70.0,"7a",0,1,1.05),(70.0,72.0,"7b",0,1,1.06),(72.0,75,"7d",0,1,1.08),
 (75,77.6,"8b",0,1.08,1),(77.6,80.3,"8a",0,1,1.05),(80.3,83.4,"7e",0,1,1.08),(83.4,96,None,0,1,1)]
+LIM={'6f':19,'6g':21,'4c':29}   # клиптің таза бөлігі
 HARD=lambda t: t<3.1 or 54<=t<66            # қатты кесу; басқа жерде 6 кадрлық еру
 SECT=[15,24,36,45,54,66,75]                  # сахна шекаралары
 def ss(x): x=np.clip(x,0,1); return x*x*(3-2*x)
 @lru_cache(None)
 def files(k): return sorted(glob.glob(f"up/{k}/*.jpg"))
+MIX=.38   # Real-ESRGAN үлесі; қалғаны — таза кадр (бет табиғи, көз тірі қалуы үшін)
+@lru_cache(3)
+def raw(k):
+    c=cv2.VideoCapture(f"clip/{k}.mp4"); o=[]
+    while True:
+        r,f=c.read()
+        if not r: return o
+        o.append(f)
 @lru_cache(8)
-def load(f): return cv2.imread(f)
+def load(f):
+    x=cv2.imread(f); k,n=f.split("/")[-2:]; s=(1320,2288) if W<=1080 else (1920,3328)
+    if x.shape[1]!=s[0]: x=cv2.resize(x,s,interpolation=cv2.INTER_AREA)
+    r=cv2.resize(raw(k)[int(n[:4])],s,interpolation=cv2.INTER_LANCZOS4); r=cv2.addWeighted(r,1.35,cv2.GaussianBlur(r,(0,0),s[0]/600),-.35,0)
+    return cv2.addWeighted(x,MIX,r,1-MIX,0)
 def flowmix(a,b,al):
+    al=float(al)
     if al<.04: return a
     if al>.96: return b
     s=(270,480); g=[cv2.cvtColor(cv2.resize(x,s,interpolation=cv2.INTER_AREA),cv2.COLOR_BGR2GRAY) for x in(a,b)]
@@ -39,13 +53,13 @@ def shot(i,t):
         im=cv2.imread(f"img/{k}.png"); 
         if im is None: im=np.full((1024,576,3),40,np.uint8)
     else:
-        n=len(F); pad=.3; L=(n-1)/FPS-o; need=(b-a)+pad; sp=min(1.0,L/need); p=np.clip((o+(t-a+pad/2)*sp)*FPS,0,n-1.001); j=int(p)
+        n=min(len(F),LIM.get(k,999)); pad=.3; L=(n-1)/FPS-o; need=(b-a)+pad; sp=min(1.0,L/need); p=np.clip((o+(t-a+pad/2)*sp)*FPS,0,n-1.001); j=int(p)
         im=flowmix(load(F[j]),load(F[j+1]),p-j)
     u=np.clip((t-a)/(b-a),-.1,1.1); z=z0+(z1-z0)*u; h,w=im.shape[:2]; cw=min(w,h*9/16)/z; ch=cw*16/9
     M=np.float32([[W/cw,0,-(w-cw)/2*W/cw],[0,H/ch,-(h-ch)/2*H/ch]]); return cv2.warpAffine(im,M,(W,H),flags=cv2.INTER_CUBIC,borderMode=1)
-yy,xx=np.mgrid[0:H,0:W].astype(np.float32); VG=(1-.42*np.clip(((xx/W-.5)**2*2.0+(yy/H-.5)**2*1.7)*1.5,0,1))[...,None]
+yy,xx=np.mgrid[0:H,0:W].astype(np.float32); VG=(1-.33*np.clip(((xx/W-.5)**2*2.0+(yy/H-.5)**2*1.7)*1.5,0,1))[...,None]
 SCR=(np.exp(-((yy/H-.705)/.105)**2)*.5)[...,None]
-LUT=np.zeros((256,3),np.float32); g=np.arange(256)/255.; c=g+.13*np.sin(2*np.pi*(g-.5))*.5*(g>0); c=np.clip(c-.012,0,1)
+LUT=np.zeros((256,3),np.float32); g=(np.arange(256)/255.)**.84; c=g+.13*np.sin(2*np.pi*(g-.5))*.5*(g>0); c=np.clip(c-.012,0,1)
 LUT[:,0]=c-.035*g*(1-g)*4*g+.012*(1-g)**4*g*8; LUT[:,1]=c; LUT[:,2]=c+.03*g*(1-g)*4*g-.01*(1-g)**3*g*4
 def grade(im):
     f=np.stack([LUT[:,i][im[...,i]] for i in range(3)],-1); l=f.mean(-1,keepdims=True); return (l+(f-l)*.92)*VG
@@ -53,11 +67,12 @@ FN={"P":("fonts/PlayfairDisplay.ttf",b"SemiBold"),"PB":("fonts/PlayfairDisplay.t
 def font(n,s):
     f=ImageFont.truetype(FN[n][0],int(s*K)); f.set_variation_by_name(FN[n][1]); return f
 def mask(lines,fn,size,track=0,lh=1.24):
+    while max(font(fn,size).getlength(x)+track*K*len(x) for x in lines)>W*.9: size-=2
     f=font(fn,size); asc=int(size*K*1.05)
     def wid(s): return sum(f.getlength(c)+track*K for c in s)-track*K if track else f.getlength(s)
     hh=int(len(lines)*size*lh*K+size*.5*K); im=Image.new("L",(W,hh)); d=ImageDraw.Draw(im); bx=[]
     for i,s in enumerate(lines):
-        w=wid(s); assert w<W*.93,(s,w/W); x=(W-w)/2; y=i*size*lh*K+asc
+        w=wid(s); x=(W-w)/2; y=i*size*lh*K+asc
         if track:
             for c in s: d.text((x,y),c,font=f,fill=255,anchor="ls"); x+=f.getlength(c)+track*K
         else: d.text((x,y),s,font=f,fill=255,anchor="ls")
@@ -124,14 +139,15 @@ def frame(t):
     for s,g in ((.1,.5),(1.0,1.0),(2.0,1.2),(54,.7),(66,.5),(84,.55)):   # соққы жарқылы
         if 0<=t-s<.3: f+=np.float32([.45,.75,1.0])*g*np.exp(-(t-s)/.055)*.7
     if t<3 and t>=1: x=(t%1); f=cv2.warpAffine(f,np.float32([[1,0,rg.normal(0,9*K)*np.exp(-x/.1)],[0,1,rg.normal(0,9*K)*np.exp(-x/.1)]]),(W,H),borderMode=1)
-    if any(a<=t<b and .55<yc<.85 and st!="slam" for a,b,_,_,_,_,_,yc,st in T): f*=1-SCR
+    if any(a<=t<b and .55<yc<.85 and st!="slam" for a,b,_,_,_,_,_,yc,st in T): f*=1-SCR*(1.5 if 66<=t<75 else 1.12)
+    elif 68<=t<72: f*=1-SCR*1.1
     if 2<=t<3: f*=.62; logo(f,t,2.0,.345,.56,True)
     if t>=84: 
         r=np.exp(-(((xx/W-.5)/.55)**2+((yy/H-.36)/.33)**2))[...,None]; f+=r*np.float32([.02,.07,.12])*ss((t-84)/2); logo(f,t,84.0,.345,.80)
     dust(f,t,.0 if t<1 else .16 if t<66 else .3 if t<83.4 else 1.0)
     text(f,t)
-    if t>95.2: f*=ss((96-t)/.7)
-    n=np.random.default_rng(int(t*FPS)).normal(0,.011,(H//2,W//2,1)).astype(np.float32); f+=cv2.resize(n,(W,H))[...,None]
+    if t>91.7: f*=ss((92.5-t)/.75)
+    n=np.random.default_rng(int(t*FPS)).normal(0,.015,(int(1920/1.3),int(1080/1.3),1)).astype(np.float32); f+=cv2.resize(n,(W,H))[...,None]
     return (np.clip(f,0,1)*255+.5).astype(np.uint8)
 if __name__=="__main__":
     if sys.argv[2]=="still":

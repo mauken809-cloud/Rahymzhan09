@@ -7,8 +7,8 @@ HERO="Portrait of a 16 year old Kazakh teenage boy, slim oval face, high cheekbo
 # id: (needs hero, image prompt, motion prompt)
 S={
 "h1":(1,f"Small dim apartment room turned into a home clothing shop, {H}, holds out a plain black jacket on a hanger towards the camera with a slight confident smile, clothes rail behind him, one warm golden lamp, cinematic.","He raises the jacket on the hanger toward the camera, fabric swings, warm light flares, fast camera push in."),
-"1a":(1,f"Wide shot on a snowy provincial railway platform at blue dawn, {Y}, stands with a backpack and one travel bag next to an old passenger train, steam and light snow, warm lamp glow, he looks small in the frame.","Steam drifts across the platform, snow falls, the boy walks slowly forward with his bag, slow camera push in."),
-"1b":(1,f"Seen from behind, {Y}, with a backpack, walking alone across a large suspension bridge over a wide frozen river in winter dusk, city lights far away, snowflakes in the air.","The boy walks away from the camera along the bridge, snow falls, camera follows him smoothly."),
+"1a":(1,f"Wide shot on a snowy provincial railway platform at blue dawn, {Y}, stands with a backpack and one travel bag next to an old passenger train, steam and light snow, warm lamp glow, he looks small in the frame.","Steam drifts, snow falls, the young man takes a slow step forward and looks around, the train windows glow, slow camera push in."),
+"1b":(1,f"Seen from behind, {Y}, with a backpack, walking alone across a large suspension bridge over a wide frozen river in winter dusk, city lights far away, snowflakes in the air.","The young man stands looking at the bridge, wind moves his coat and hood, snow falls, traffic lights move along the bridge, slow camera push in."),
 "1c":(1,f"Close-up of {Y}, on a snowy evening city street, breath visible in cold air, warm golden street light bokeh behind him, he looks up with hope.","He breathes out visible breath, slowly raises his eyes, snow falls, golden bokeh lights, very slow push in."),
 "1d":(1,f"Night, small dark student dormitory room, {H}, sits alone on the windowsill, looking out at the glowing city lights, one desk lamp, books on the table.","He slowly turns his head toward the window, curtains move slightly, city lights twinkle, slow camera drift."),
 "2a":(1,f"Night, {H}, at a small desk under one warm lamp, writing ideas in a notebook, open plain laptop, face lit by the lamp.","His hand writes in the notebook, he pauses and thinks, dust floats in lamp light, slow push in."),
@@ -45,3 +45,44 @@ S={
 "8a":(1,f"Seen from behind, {M}, stands on a hill above a glowing city at golden sunrise, wind moves his coat, epic sky.","Wind moves the coat, the sun rises and light grows, the camera slowly rises behind him."),
 "8b":(0,"A small dark empty home room with a single clothes rail holding one plain black jacket, one golden ray of light falling on it, dust floating, nostalgic.","Dust floats in the golden ray, the jacket sways slightly, camera slowly pulls back."),
 }
+def _f(k,h,i,m=None): S[k]=(h,i,m or S[k][2])
+_f("2c",0,"Close-up of a young man's hand resting on a stack of folded premium dark wool coats and knitwear, golden side light, elegant menswear atelier, visible fabric texture.","The hand slides slowly across the folded fabric, light glides over the texture, slow camera push in.")
+_f("2d",0,"A single modern black low-top running sneaker with thick white rubber sole, sporty mesh upper, plain without branding, standing on a dark stone pedestal, golden rim light, thin smoke, luxury product commercial, black background.")
+_f("2e",1,f"Rear three-quarter view of {Y}, standing on a night street close to a large glass shop window, looking at one mannequin in an elegant dark coat behind the glass, warm golden light on his face, plain wall without any sign.")
+_f("4a",1,f"Medium shot of {H}, standing in the middle of a small apartment room beside a clothes rail with hoodies, both hands hanging a plain black jacket on the rail, his face clearly visible, warm evening lamp light.")
+_f("4b",1,f"Two people only. {H}, stands inside an apartment doorway on the left facing camera, shaking hands with one smiling adult male customer in a brown winter jacket with a short beard on the right, warm light.","They shake hands and smile, the customer steps inside, gentle camera push in.")
+_f("4c",1,f"Two people only. An adult man with a short beard wears a plain black bomber jacket and smiles, facing the camera, {H}, stands behind him adjusting the shoulders of the jacket, small home room, clothes rail in background, warm lamp light.","The young man smooths the shoulders of the jacket, the customer smiles and straightens the jacket, slow push in.")
+
+def _m(k,m): S[k]=(S[k][0],S[k][1],m)
+_m("1a","The young man looks around calmly and shifts his weight, steam drifts softly behind him, train windows glow, very slow camera push in, stable, calm.")
+_m("1b","The young man stands still looking at the bridge, wind gently moves his coat, bridge lights glow, very slow camera push in, stable, calm.")
+_m("1c","He breathes softly, blinks and slowly lifts his eyes upward with hope, blurred golden bokeh background, very slow camera push in, stable, calm.")
+_m("5d","The young man slowly pushes the glass door open, warm shop light glows, very slow camera push in, stable, calm.")
+_m("8a","Wind gently moves the coat, clouds drift, the sunrise light slowly grows, the camera slowly rises, stable, calm.")
+for k,m in {
+"h1":"The young man holds the jacket on the hanger toward the camera and smiles slightly, the fabric sways gently, slow camera push in.",
+"2e":"The young man leans a little closer to the window and looks at the coat, blinks, slow camera push in.",
+"2c":"The hand slides slowly across the folded fabric, slow camera push in.",
+"2d":"The camera orbits slowly around the sneaker, thin smoke curls upward.",
+"3e":"The young man slowly raises his chin and looks straight ahead with determination, blinks, slow camera push in.",
+"4a":"The young man hangs the jacket on the rail and smooths it with his hand, slow sideways camera move.",
+"4d":"The woman folds a sweater and smiles at the boy, he smiles back, slow camera push in.",
+"4e":"The two hands shake firmly, camera slowly pushes in.",
+"5a":"The young man steps forward into the empty room and looks around, dust floats in the light, camera follows slowly.",
+"5c":"The young man presses the calculator, rubs his forehead and sighs, slow camera push in.",
+"5d":"The young man slowly pushes the glass door open and steps out, very slow camera push in.",
+"6a":"The man walks confidently toward the camera, his coat moving naturally, camera tracks backward smoothly.",
+"6b":"The camera orbits slowly around the jacket, smoke drifts.",
+"6d":"The camera glides smoothly forward between the shelves.",
+"6f":"The model turns his head and adjusts his sleeve, smooth camera push in.",
+"6g":"The hand pulls the zipper up smoothly.",
+"7a":"Aerial drone camera flies slowly forward over the bridge, tiny car lights move along the roads.",
+"7b":"Aerial drone camera flies slowly forward along the railway toward the horizon.",
+"7c":"Aerial camera flies slowly forward along the glowing road toward the two cities, small light pulses move along the road.",
+"7d":"Camera pushes slowly forward toward the two shop fronts, reflections ripple softly on the wet pavement.",
+"7e":"The man slowly lifts his chin and looks at the camera with calm confidence, blinks, slow camera push in.",
+"8a":"Wind gently moves the coat, clouds drift slowly, slow camera push in.",
+"8b":"The jacket sways slightly on the hanger, dust floats in the light, camera slowly pulls back."}.items(): _m(k,m)
+_f("1b",1,f"Seen from behind, {Y}, with a backpack, standing on a snowy river embankment beside a simple metal railing in winter dusk, wide frozen river, on the far bank a row of plain nine-storey Soviet panel apartment blocks with warm lit windows, snowflakes in the air. No bridge.")
+_m("1b","The young man stands still looking across the frozen river, wind gently moves his coat, snow falls, very slow camera push in, stable, calm.")
+_m("6d","The camera glides very slowly forward in an empty store interior. Nobody in the room, empty, still, clothes hang motionless.")
