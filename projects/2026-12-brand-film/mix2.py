@@ -2,7 +2,7 @@ import json,subprocess,numpy as np,soundfile as sf
 from scipy.signal import butter,sosfilt,fftconvolve
 SR=48000;DUR=96.0;N=int(DUR*SR)
 #  id: (файл, басталуы, темп, тон)
-L={"0":("0_a2",.12,1.2,.95),"1":("1_a1",7.2,1.12,1),"2":("2_a1",15.7,1.12,1),"3":("3_a1",24.6,1.12,1),"4":("4_v2",37.6,1.12,.98),"5":("5_a2",45.8,1.1,1),"6":("6_a3",55.0,1.0,1),"7":("7_a1",66.8,1.1,1),"8":("8_a1",76.2,1.08,1)}
+L={"0":("0_a5",.1,1.22,1),"1":("1_a1",7.2,1.12,1),"2":("2_a1",15.7,1.12,1),"3":("3_a1",24.6,1.12,1),"4":("4_v2",37.6,1.12,.98),"5":("5_a2",45.8,1.1,1),"6":("6_a3",55.0,1.0,1),"7":("7_a1",66.8,1.1,1),"8":("8_a1",76.2,1.08,1)}
 def bp(x,f,k,o=2): return sosfilt(butter(o,f,k,fs=SR,output="sos"),x,axis=0)
 def gaps(x,cap):
     h=480; e=np.sqrt(np.convolve(x**2,np.ones(960)/960,"same"))[::h]; q=e<.05*e.max(); keep=np.ones(len(x),bool); i=0
@@ -28,7 +28,7 @@ json.dump(info,open("vo.json","w")); print(info); sf.write("vo.wav",vo,SR)
 vo=vo+bp(vo,3200,"high",1)*.22; rng=np.random.default_rng(1); t=np.arange(int(.5*SR))/SR; ir=np.stack([bp(rng.normal(size=len(t)),[250,5000],"band")*np.exp(-t/.11) for _ in(0,1)],1); ir/=np.sqrt((ir**2).sum(0))
 V=(vo[:,None]+np.stack([fftconvolve(vo,ir[:,c])[:N] for c in(0,1)],1)*.05)*1.5
 m,_=sf.read("music.wav"); act=np.clip(bp(np.abs(vo),3,"low",1)/.03,0,1)
-lift=np.interp(np.arange(N)/SR,[0,3,3.4,15,15.1,45,54,66,75,75.1,83.9,84,90,96],[.75,.8,2.0,2.0,1.6,1.3,.62,.62,.62,1.7,1.6,.62,.75,1.2])
+lift=np.interp(np.arange(N)/SR,[0,3,3.4,15,15.1,45,54,66,75,75.1,83.9,84,90,96],[.5,.5,2.0,2.0,1.6,1.3,.62,.62,.62,1.7,1.6,.62,.75,1.2])
 M=m*lift[:,None]*.62*(1-.5*act)[:,None]
 # атмосфера: жел, қала, жаңбыр
 A=np.zeros((N,2)); ts=np.arange(N)/SR
