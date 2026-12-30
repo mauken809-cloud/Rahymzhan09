@@ -1,7 +1,7 @@
 {
- "title": "STREET.KING · подарочная коробка · 17,5 секунд",
+ "title": "STREET.KING · подарочная коробка · 20 секунд",
  "source": "Бастапқы/podarok-korobka.mp4",
- "duration": 17.5,
+ "duration": 20,
  "foley": 6,
  "music": 0.8,
  "voice": [],
@@ -135,8 +135,8 @@
   },
   {
    "at": 14.5,
-   "end": 17.5,
-   "label": "Поло ближе, финал",
+   "end": 17,
+   "label": "Поло ближе",
    "zoom": [
     1.12,
     1.2
@@ -147,6 +147,18 @@
    ],
    "from": 31.5,
    "foley_sec": 0
+  },
+  {
+   "at": 17,
+   "end": 20,
+   "label": "Логотип, адрес",
+   "logo": true
   }
+ ],
+ "logo_at": 17,
+ "logo_lines": [
+  "Семей, Шәкәрім 1",
+  "Қазақстан бойынша жеткізу",
+  "@street.king.semey"
  ]
 }
