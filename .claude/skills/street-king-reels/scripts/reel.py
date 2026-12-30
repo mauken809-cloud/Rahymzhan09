@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """reel.py board plan.json ВЫХОД.jpg | reel.py render plan.json ЗВУК.wav ВЫХОД.mp4   (запускать из корня репозитория)"""
-import functools,json,os,subprocess,sys,tempfile
+import functools,json,os,re,subprocess,sys,tempfile
 import cv2,numpy as np
-from PIL import Image,ImageDraw,ImageFont
+from PIL import Image,ImageChops,ImageDraw,ImageFilter,ImageFont
 HERE=os.path.dirname(os.path.abspath(__file__)); FD=os.path.join(HERE,"../../montazh-pro/fonts/")
 W,H=1080,1920; GOLD=(232,184,86); WHITE=(255,255,255); FPS=30
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32)
@@ -39,13 +39,26 @@ def logo(p,lines,file="logo_black.png"):
     def dr(d):
         for t,(n,z,y,c) in zip(lines,st): d.text((540,y),t,font=fit(t,n,z,900),fill=c+(int(255*b),),anchor="ma")
     return over(im,dr)
+@functools.lru_cache
+def titles_layer(js):
+    """Постоянные надписи на весь ролик: [{"text","y","size","font","color"}], эмодзи цветные."""
+    L=Image.new("RGBA",(W,H),(0,0,0,0)); em=ImageFont.truetype("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf",109)
+    for k in json.loads(js):
+        m=re.match(r"(.*?)\s*([\U0001F000-\U0001FFFF\u2600-\u27BF]*)$",k["text"]); t,e=m[1],m[2]; f=fit(t,k.get("font","ExtraBold"),k["size"],900); z=int(f.size*1.12)
+        w=f.getlength(t)+len(e)*(z+12); x=(W-w)/2; ImageDraw.Draw(L).text((x,k["y"]),t,font=f,fill=tuple(k.get("color",WHITE))+(255,),anchor="ls"); x+=f.getlength(t)+12
+        for c in e:
+            q=Image.new("RGBA",(136,128),(0,0,0,0)); ImageDraw.Draw(q).text((0,0),c,font=em,embedded_color=True); q=q.crop(q.getbbox()).resize((z,z),Image.LANCZOS); L.alpha_composite(q,(int(x),int(k["y"]-z*.86))); x+=z+12
+    a=L.getchannel("A"); sh=Image.new("RGBA",(W,H),(0,0,0,0)); B=ImageFilter.GaussianBlur
+    sh.putalpha(ImageChops.lighter(a.filter(B(4)).point(lambda v:min(255,int(v*.95))),a.filter(B(14)).point(lambda v:min(255,int(v*.8)))))
+    return Image.alpha_composite(sh,L)
+def titled(p,im): return Image.alpha_composite(im.convert("RGBA"),titles_layer(json.dumps(p["titles"]))).convert("RGB") if p.get("titles") else im
 def at(p,t): return next((c for c in p["clips"] if c["at"]<=t+1e-6<c["end"]),p["clips"][-1])
 def comp(p,fr,c,t):
     if c.get("logo"): return logo(t-c["at"],p["logo_lines"],p.get("logo_file","logo_black.png"))
     u=(t-c["at"])/(c["end"]-c["at"]); z0,z1=c.get("zoom",[1,1.05]); cx,cy=c.get("center",[.5,.4]); ex,ey=c.get("center_to",[cx,cy]); cx+=(ex-cx)*u; cy+=(ey-cy)*u
     x=grade(crop(fr,z0+(z1-z0)*u,cx,cy,c.get("keep_top",1),c.get("sky",False))); s=next((k for k in p["subs"] if k["at"]<=t<k["end"]),None)
     if s: x=x*shade(s.get('y',1290))
-    im=Image.fromarray(np.clip(x,0,255)[...,::-1].astype(np.uint8)); return sub(im,s["lines"],t-s["at"],s.get("y",1290)) if s else im
+    im=Image.fromarray(np.clip(x,0,255)[...,::-1].astype(np.uint8)); return titled(p,sub(im,s["lines"],t-s["at"],s.get("y",1290)) if s else im)
 def cfr(path):
     """Телефонное видео идёт с плавающей частотой: приводим к ровным 60 к/с, иначе движение дёргается."""
     out=os.path.join(".montazh/cfr",os.path.splitext(os.path.basename(path))[0]+f"-{os.path.getsize(path)}.mp4")

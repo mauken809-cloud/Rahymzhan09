@@ -43,7 +43,14 @@ def main(plan,voice,out):
     sc=np.ones(N)
     for b in range(end): i=int(b*.5*SR); n=int(.2*SR); s=sc[i:i+n]; s[:]=np.linspace(.3,1,n)[:len(s)]
     duck=1-.6*np.clip(flt(np.abs(vo),5,"low",1)/.035,0,1); fade=np.ones(N); n=int(.8*SR); fade[-n:]=np.linspace(1,0,n)
-    M=((dr*.5+(bs+ch)*sc)*.5*p.get("music",1)+fx*.4)*duck*fade; wd=np.roll(ch*sc,500)*.12*duck*fade
+    fo=np.zeros(N)
+    if p.get("foley"):  # живые звуки самой съёмки (лента, коробка) под музыкой
+        for c in p["clips"]:
+            if c.get("logo") or c.get("rate",1)!=1 or c.get("foley_sec")==0: continue
+            r=subprocess.run(["ffmpeg","-v","error","-ss",str(c["from"]),"-t",str(min(c["end"]-c["at"],c.get("foley_sec",99))),"-i",c.get("file",p["source"]),"-ac","1","-ar",str(SR),"-af","highpass=f=250,afftdn=nr=20:nf=-45","-f","f32le","-"],capture_output=True,check=True)
+            x=np.frombuffer(r.stdout,np.float32).copy(); n=int(.03*SR); x[:n]*=np.linspace(0,1,n); x[-n:]*=np.linspace(1,0,n); add(fo,x,c["at"])
+        fo=np.tanh(fo*p["foley"])*.3
+    M=((dr*.5+(bs+ch)*sc)*.5*p.get("music",1)+fx*.4)*duck*fade+fo; wd=np.roll(ch*sc,500)*.12*duck*fade
     L=np.tanh(np.stack([M+vo*1.25+wd,M+vo*1.25-wd],1)*1.1)*.9
     w=wave.open(out,"wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((L*32767).astype(np.int16).tobytes()); w.close(); print("звук ->",out)
 if __name__=="__main__": main(*sys.argv[1:4])
