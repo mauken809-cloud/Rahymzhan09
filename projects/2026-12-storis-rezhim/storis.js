@@ -5,8 +5,8 @@ const T={
  svetlaya:{bg:'#E8D9B5',ink:'#1C1812',h1:'#D9C9A3',h1s:'#CFBE96',h2:'#C9B78C',h2s:'#BDA97C',br:'#8A7347',w:'#B39E6E',w2:'#C6B384'},
  chernaya:{bg:'#0E0C09',ink:'#E3C27A',h1:'#1A160F',h1s:'#15110B',h2:'#251F14',h2s:'#1D180F',br:'#B08D4A',w:'#15120C',w2:'#4A3C20'}};
 const G={
- semey:{file:'storis_rezhim_',nik:'STREET.KING.SEMEY',adres:'Шакарима, 1',art:c=>bridge(c)},
- ayagoz:{file:'storis_ayagoz_',nik:'STREET.KING.AYAGOZ',adres:'Актамберды, 33',art:c=>train(c)}};
+ semey:{file:'storis_rezhim_',nik:'STREET.KING.SEMEY',adres:'Шакарима, 1',do:19,art:c=>bridge(c)},
+ ayagoz:{file:'storis_ayagoz_',nik:'STREET.KING.AYAGOZ',adres:'Актамберды, 33',do:22,art:c=>train(c)}};
 // Аягоз: поезд на железнодорожном мосту
 function train(c){
  const o=[],d=1610,win=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${c.h1}"/>`;
@@ -53,8 +53,8 @@ const html=(c,g)=>`<meta charset=utf8><style>
 <h1 class=a id=h style="top:490px;font-size:171px;font-weight:800;line-height:1;letter-spacing:-.015em;white-space:nowrap;left:78px">Ждём вас</h1>
 <div class=a style="top:690px;font-size:49px;font-weight:600;line-height:1.22;display:block">за новыми образами<br>и стильными покупками.</div>
 <div class=a style="top:872px;font-size:33px;font-weight:500"><span>Режим работы</span><span>Адрес</span></div>
-<div class=a style="top:916px;font-weight:800"><span style="font-size:68px;letter-spacing:-.02em">10:00–19:00</span><span style="font-size:46px">${g.adres}</span></div>
-<div class=a style="top:1040px">${[10,11,12,13,14,15,16,17,18,19].map(n=>`<i style="font-style:normal;width:74px;height:74px;border-radius:50%;border:3px solid ${c.ink};display:grid;place-items:center;font-size:27px;font-weight:700;${n<19?`background:${c.ink};color:${c.bg}`:''}">${n}</i>`).join('')}</div>
+<div class=a style="top:916px;font-weight:800"><span style="font-size:68px;letter-spacing:-.02em">10:00–${g.do}:00</span><span style="font-size:46px">${g.adres}</span></div>
+<div class=a style="top:1040px">${Array.from({length:g.do-9},(_,i)=>i+10).map(n=>`<i style="font-style:normal;width:${g.do>19?61:74}px;height:${g.do>19?61:74}px;border-radius:50%;border:3px solid ${c.ink};display:grid;place-items:center;font-size:${g.do>19?24:27}px;font-weight:700;${n<g.do?`background:${c.ink};color:${c.bg}`:''}">${n}</i>`).join('')}</div>
 <div class=a style="top:1172px;font-size:42px;font-weight:800">До встречи в STREET.KING.</div>`;
 (async()=>{const b=await chromium.launch(),fs=require('fs');for(const gk in G)for(const k in T){const g=G[gk];const p=await b.newPage({viewport:{width:1080,height:1920}});
  const f=path.join(require('os').tmpdir(),gk+k+'.html');fs.writeFileSync(f,html(T[k],g));await p.goto('file://'+f);await p.evaluate(()=>document.fonts.ready);
