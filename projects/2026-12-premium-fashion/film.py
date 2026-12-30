@@ -12,7 +12,7 @@ E=[(0,2.5,"a1",0,1.0,1.07,(.5,.5),(.5,.48),"Силуэт в темноте"),
 (6.25,7.5,"a5",0,1.12,1.04,(.47,.5),(.52,.5),"Фактура трикотажа · GRAPHITE"),
 (7.5,10,"a4",0,1.0,1.07,(.5,.48),(.5,.45),"Кардиган, деталь"),
 (10,11.25,"a6",0,1.0,1.08,(.5,.5),(.5,.55),"Шаг, отражение золота · GOLD"),
-(11.25,13.125,"box",.95,2.0,1.84,(.57,.56),(.55,.56),"Фирменная коробка (реальный кадр)"),
+(11.25,13.125,"box",.95,1.8,1.66,(.52,.50),(.50,.50),"Фирменная коробка (реальный кадр)"),
 (13.125,15.625,"a7",0,1.0,1.10,(.5,.45),(.5,.42),"Взгляд"),
 (15.625,18.125,"a8",0,1.0,1.55,(.5,.5),(.5,.44),"К золотому свету"),
 (18.125,22.5,None,0,1,1,(.5,.5),(.5,.5),"Адрес и часы"),(22.5,25.625,None,0,1,1,(.5,.5),(.5,.5),"Финальная фраза")]
@@ -65,7 +65,7 @@ def shot(i,t):
 def grade(x,k):
     l=(x*np.float32([.114,.587,.299])).sum(2,keepdims=True)
     if k=="box":
-        warm=np.clip((x[...,2]-x[...,0]-.03)/.10,0,1); m=cv2.GaussianBlur(warm.astype(np.float32),(0,0),5*K)[...,None]; x=(l+(x-l)*.12)*(1-.82*m); x=x*np.float32([.80,.95,1.06])*1.05; l=x.mean(2,keepdims=True)
+        warm=np.clip((x[...,2]-x[...,0]-.03)/.10,0,1); m=cv2.GaussianBlur(warm.astype(np.float32),(0,0),5*K)[...,None]; x=(l+(x-l)*.12)*(1-.82*m); x=x*np.float32([.80,.95,1.06])*1.05; x=x*(1-.93*ease((.235-XX)/.07)*ease((.30-YY)/.06))[...,None]*(1-.75*ease((YY-.76)/.12))[...,None]; l=x.mean(2,keepdims=True)
     warm=np.clip((x[...,2:3]-x[...,0:1])*4,0,1); x=l+(x-l)*(.55+.45*warm)       # холодное обесцвечено, тёплое живёт
     x=np.clip(x,0,1); x=np.clip(x*1.02-.012,0,1)**1.06; s=(1-l)**3; x+=s*np.float32([.010,.007,.005]); return x*VG
 def bloom(x):
@@ -119,10 +119,12 @@ def dust(x,t,a):
     for u,v,s,f,g in DU:
         X=(u+.02*np.sin(t*.5+f*6)+.01*t*(f-.5))%1; Y=(v-t*(.008+.02*s))%1; cv2.circle(o,(int(X*W/2*16),int(Y*H/2*16)),int((.5+1.5*s)*K*16),float((.15+.6*g)*(.6+.4*np.sin(t*1.3+f*9))),-1,cv2.LINE_AA,4)
     o=cv2.GaussianBlur(o,(0,0),1.1*K+.3); return x+cv2.resize(o,(W,H))[...,None]*np.float32([.35,.62,.85])*a*.55
+@lru_cache(1)
+def last(): return frame(END-1e-3,0).astype(np.float32)/255
 def endcard(t):
     p=t-END; x=np.zeros((H,W,3),np.float32); q=np.clip((t-(FIN-.55))/.55,0,1); f=t-FIN
     gl=np.exp(-((XX-.5)**2/.10+(YY-.36)**2/.05))[...,None]; x+=gl*np.float32([.012,.022,.034])*ease(p/1.5)
-    fl=np.exp(-((XX-.5)**2/.30+(YY-.44)**2/.35))[...,None]*np.exp(-max(p,0)/.32); x+=fl*np.float32([.42,.70,.95])*.75       # свет из двери гаснет
+    if p<.75: k=1-ease(p/.75); x=x*(1-k)+cv2.GaussianBlur(last(),(0,0),(2+60*p)*K)*np.float32([k**2.1,k**1.5,k])      # свет плавно гаснет
     x=dust(x,t,ease(p/1.5))
     if q<1:
         s=(.60+.03*out3(p/2)+.006*p)*K; L=logo(); im=cv2.warpAffine(L,np.float32([[s,0,W/2-545*s],[0,s,600*K-810*s]]),(W,H),flags=cv2.INTER_AREA if K<.8 else cv2.INTER_CUBIC)
@@ -155,7 +157,7 @@ def frame(t,n=0):
             if a0<t<b0:
                 sc=np.exp(-((YY-.76)/.075)**2)[...,None]*.45*ease((t-a0)/.5)*ease((b0-t)/.5); x=x*(1-sc); p=t-a0
                 x=text(x,s,"B500",{"BLACK":190,"GRAPHITE":138,"GOLD":200}[s],1500,.10+.02*p,p,np.clip((t-b0+.45)/.45,0,1),gold,t,.9,.055)
-        if t>END-.7: u=ease((t-END+.7)/.7); gl=np.exp(-((XX-.5)**2/(.02+.5*u)+(YY-.44)**2/(.06+.6*u)))[...,None]; x=x*(1-.8*u)+gl*np.float32([.42,.70,.95])*(u**1.5)*.85
+        if t>END-.7: u=ease((t-END+.7)/.7); gl=np.exp(-((XX-.5)**2/(.02+.5*u)+(YY-.44)**2/(.06+.6*u)))[...,None]; x=x*(1-.45*u)+gl*np.float32([.50,.68,.92])*(u**1.5)*.95
     return (np.clip(grain(bloom(x),n),0,1)*255).astype(np.uint8)
 def board(o):
     setw(540); cw,ch,G,TT=310,551,18,74; R=2; C=6; B=Image.new("RGB",(C*(cw+G)+G,R*(ch+TT)+110+G),(10,10,11)); d=ImageDraw.Draw(B); global K; k0=K; K=1
