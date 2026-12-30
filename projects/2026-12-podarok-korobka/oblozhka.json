@@ -1,0 +1,45 @@
+{
+ "title": "STREET.KING · подарочная коробка · 17,5 секунд",
+ "source": "Бастапқы/podarok-korobka.mp4",
+ "duration": 17.5,
+ "foley": 6,
+ "music": 0.8,
+ "voice": [],
+ "subs": [],
+ "titles": [
+  {
+   "text": "Оған арналған",
+   "y": 400,
+   "size": 105,
+   "font": "Yeseva"
+  },
+  {
+   "text": "мінсіз сыйлық 🥰",
+   "y": 512,
+   "size": 105,
+   "font": "Yeseva"
+  },
+  {
+   "text": "сыйлық қорабында 🎁",
+   "y": 608,
+   "size": 74,
+   "font": "Lora-It"
+  }
+ ],
+ "clips": [
+  {
+   "at": 0,
+   "end": 1.5,
+   "label": "Коробка STREET KING",
+   "zoom": [
+    1,
+    1
+   ],
+   "center": [
+    0.5,
+    0.5
+   ],
+   "from": 1.35
+  }
+ ]
+}

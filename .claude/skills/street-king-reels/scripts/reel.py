@@ -9,7 +9,9 @@ yy,xx=np.mgrid[0:H,0:W].astype(np.float32)
 def shade(y): return (1-.45*np.exp(-((yy-y)/210)**2))[...,None]
 @functools.lru_cache
 def load_logo(f): return cv2.imread(os.path.join(HERE,"../assets",f)).astype(np.float32)
-def font(n,s): return ImageFont.truetype(f"{FD}Montserrat-{n}.ttf",int(s))
+def font(n,s):
+    own=os.path.join(HERE,"../assets/fonts",n+".ttf")  # Yeseva, Lora-It; иначе Montserrat
+    return ImageFont.truetype(own if os.path.exists(own) else f"{FD}Montserrat-{n}.ttf",int(s))
 def fit(t,n,s,mw):
     while font(n,s).getlength(t)>mw: s-=2
     return font(n,s)
@@ -44,12 +46,14 @@ def titles_layer(js):
     """Постоянные надписи на весь ролик: [{"text","y","size","font","color"}], эмодзи цветные."""
     L=Image.new("RGBA",(W,H),(0,0,0,0)); em=ImageFont.truetype("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf",109)
     for k in json.loads(js):
-        m=re.match(r"(.*?)\s*([\U0001F000-\U0001FFFF\u2600-\u27BF]*)$",k["text"]); t,e=m[1],m[2]; f=fit(t,k.get("font","ExtraBold"),k["size"],900); z=int(f.size*1.12)
-        w=f.getlength(t)+len(e)*(z+12); x=(W-w)/2; ImageDraw.Draw(L).text((x,k["y"]),t,font=f,fill=tuple(k.get("color",WHITE))+(255,),anchor="ls"); x+=f.getlength(t)+12
+        m=re.match(r"(.*?)\s*([\U0001F000-\U0001FFFF\u2600-\u27BF]*)$",k["text"]); t,e=m[1],m[2]; f=fit(t,k.get("font","ExtraBold"),k["size"],900); z=int(f.size*1.02)
+        w=f.getlength(t)+len(e)*(z+22); x=(W-w)/2; ImageDraw.Draw(L).text((x,k["y"]),t,font=f,fill=tuple(k.get("color",WHITE))+(255,),anchor="ls"); x+=f.getlength(t)+22
         for c in e:
+            png=os.path.join(HERE,"../assets/emoji",f"{ord(c):x}.png")  # айфоновские; нет файла -> Noto
+            if os.path.exists(png): L.alpha_composite(Image.open(png).convert("RGBA").resize((z,z),Image.LANCZOS),(int(x),int(k["y"]-z*.84))); x+=z+12; continue
             q=Image.new("RGBA",(136,128),(0,0,0,0)); ImageDraw.Draw(q).text((0,0),c,font=em,embedded_color=True); q=q.crop(q.getbbox()).resize((z,z),Image.LANCZOS); L.alpha_composite(q,(int(x),int(k["y"]-z*.86))); x+=z+12
     a=L.getchannel("A"); sh=Image.new("RGBA",(W,H),(0,0,0,0)); B=ImageFilter.GaussianBlur
-    sh.putalpha(ImageChops.lighter(a.filter(B(4)).point(lambda v:min(255,int(v*.95))),a.filter(B(14)).point(lambda v:min(255,int(v*.8)))))
+    sh.putalpha(ImageChops.lighter(a.filter(B(4)).point(lambda v:min(255,int(v*1.15))),a.filter(B(14)).point(lambda v:min(255,int(v*1.5)))))
     return Image.alpha_composite(sh,L)
 def titled(p,im): return Image.alpha_composite(im.convert("RGBA"),titles_layer(json.dumps(p["titles"]))).convert("RGB") if p.get("titles") else im
 def at(p,t): return next((c for c in p["clips"] if c["at"]<=t+1e-6<c["end"]),p["clips"][-1])
@@ -90,13 +94,13 @@ def part(p,a,b,out):
     f=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-c:v","libx264","-preset","fast","-crf","14","-pix_fmt","yuv420p",out],stdin=subprocess.PIPE)
     for i in range(a,b): f.stdin.write(np.asarray(frame(p,src,i/FPS)).tobytes())
     f.stdin.close(); sys.exit(f.wait())
-def render(plan,p,snd,out):
+def render(plan,p,snd,out):  # snd "-" = без звуковой дорожки
     n=round(p["duration"]*FPS); k=min(4,os.cpu_count() or 1); T=tempfile.mkdtemp(); E=[n*i//k for i in range(k+1)]
     [cfr(x) for x in {c.get("file",p["source"]) for c in p["clips"] if not c.get("logo")}]
     ps=[subprocess.Popen([sys.executable,__file__,"part",plan,str(E[i]),str(E[i+1]),f"{T}/{i}.mp4"]) for i in range(k)]
     if any([q.wait() for q in ps]): sys.exit("рендер не удался")
     open(T+"/l.txt","w").write("".join(f"file {i}.mp4\n" for i in range(k)))
-    subprocess.run(["ffmpeg","-v","error","-y","-f","concat","-i",T+"/l.txt","-i",snd,"-af","loudnorm=I=-14:TP=-1.5","-ar","48000","-c:v","libx264","-preset","medium","-crf","18","-maxrate","14M","-bufsize","28M","-pix_fmt","yuv420p","-color_primaries","bt709","-color_trc","bt709","-colorspace","bt709","-c:a","aac","-b:a","256k","-t",str(p["duration"]),"-movflags","+faststart",out],check=True); print("видео ->",out)
+    subprocess.run(["ffmpeg","-v","error","-y","-f","concat","-i",T+"/l.txt",*(["-an"] if snd=="-" else ["-i",snd,"-af","loudnorm=I=-14:TP=-1.5","-ar","48000","-c:a","aac","-b:a","256k"]),"-c:v","libx264","-preset","medium","-crf","18","-maxrate","14M","-bufsize","28M","-pix_fmt","yuv420p","-color_primaries","bt709","-color_trc","bt709","-colorspace","bt709","-t",str(p["duration"]),"-movflags","+faststart",out],check=True); print("видео ->",out)
 if __name__=="__main__":
     m,plan=sys.argv[1:3]; p=json.load(open(plan,encoding="utf-8"))
     if m=="board": board(p,sys.argv[3])
