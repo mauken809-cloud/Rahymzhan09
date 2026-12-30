@@ -1,43 +1,36 @@
 """Монтаж. film.py still W ВЫХОД.jpg t1,t2,..  |  film.py board ВЫХОД.jpg  |  film.py render W ЗВУК.wav ВЫХОД.mp4 [черновик]
-AI=папка с clip/ID.mp4 и img/ID.png, SRC=папка с исходниками (переменные окружения)."""
+SRC=папка с исходниками street-king-01.mp4 и korobka.mp4 (переменная окружения). Только реальные съёмки."""
 import cv2,numpy as np,sys,os,subprocess,tempfile
 from functools import lru_cache
 from PIL import Image,ImageDraw,ImageFont
-D=os.path.dirname(os.path.abspath(__file__)); AI=os.environ["AI"]; SRC=os.environ["SRC"]; FPS=24; DUR=25.625; END=18.125; FIN=22.5
+D=os.path.dirname(os.path.abspath(__file__)); SRC=os.environ["SRC"]; FPS=24; DUR=24.0; END=16.0; FIN=20.5
 LOGO=os.path.join(D,"../../.claude/skills/street-king-reels/assets/logo_black.png")
-# начало, конец, кадр, старт в клипе, зум от/до, центр от/до, описание
-E=[(0,2.5,"a1",0,1.0,1.07,(.5,.5),(.5,.48),"Силуэт в темноте"),
-(2.5,3.75,"a2",0,1.02,1.10,(.5,.5),(.5,.47),"Золотая молния · BLACK"),
-(3.75,6.25,"a3",0,1.0,1.10,(.5,.5),(.5,.5),"Уверенный шаг"),
-(6.25,7.5,"a5",0,1.12,1.04,(.47,.5),(.52,.5),"Фактура трикотажа · GRAPHITE"),
-(7.5,10,"a4",0,1.0,1.07,(.5,.48),(.5,.45),"Кардиган, деталь"),
-(10,11.25,"a6",0,1.0,1.08,(.5,.5),(.5,.55),"Шаг, отражение золота · GOLD"),
-(11.25,13.125,"box",.95,1.8,1.66,(.52,.50),(.50,.50),"Коробка, реальный кадр"),
-(13.125,15.625,"a7",0,1.0,1.10,(.5,.45),(.5,.42),"Взгляд"),
-(15.625,18.125,"a8",0,1.0,1.55,(.5,.5),(.5,.44),"К золотому свету"),
-(18.125,22.5,None,0,1,1,(.5,.5),(.5,.5),"Адрес и часы"),(22.5,25.625,None,0,1,1,(.5,.5),(.5,.5),"Финальная фраза")]
-REAL={"box":"korobka.mp4"}
-SWEEP=(6.25,10)                       # переход полосой золотого света
-TITLES=[(2.7,6.1,"BLACK",0),(6.55,9.85,"GRAPHITE",0),(10.25,13.0,"GOLD",1)]
+# начало, конец, исходник, секунда, зум от/до, центр от/до, описание, скорость
+S,B="street-king-01.mp4","korobka.mp4"
+E=[(0,2,S,35.65,2.35,2.1,(.80,.78),(.79,.74),"Чёрная куртка, фактура",.8),
+(2,3.5,S,41.52,1.30,1.38,(.52,.42),(.50,.42),"Куртка на модели",.42),
+(3.5,5,S,43.95,1.2,1.28,(.66,.36),(.66,.38),"Зеркало с короной",.42),
+(5,6.5,S,38.15,2.1,1.95,(.33,.36),(.35,.36),"Графитовое худи",.75),
+(6.5,8.5,B,30.6,2.0,1.85,(.47,.57),(.46,.56),"Кардиган на молнии",.9),
+(8.5,10,S,34.22,1.9,1.95,(.38,.445),(.27,.42),"Кроссовки",.5),
+(10,11.5,S,39.75,1.10,1.12,(.62,.42),(.545,.40),"Золотая вывеска",.95),
+(11.5,13.5,B,.95,2.0,1.85,(.53,.50),(.49,.50),"Фирменная коробка",.75),
+(13.5,16,S,12.93,1.36,1.46,(.56,.44),(.62,.42),"Дверь магазина, входим",.43),
+(16,20.5,None,0,1,1,(.5,.5),(.5,.5),"Адрес и часы",1),(20.5,24,None,0,1,1,(.5,.5),(.5,.5),"Финальная фраза",1)]
+SWEEP=(5,10)                             # переход полосой золотого света
+EXP={0:1.0,1:1.0,2:1.08,3:1.02,4:1.12,5:.95,6:1.0,7:1.12,8:1.02}
+TITLES=[(2.15,4.9,"КУРТКИ",0),(5.3,6.6,"ХУДИ",0),(6.75,8.45,"КАРДИГАНЫ",0),(8.6,10.0,"КРОССОВКИ",0)]
+GX=.93     # где открывается дверь
 W=H=K=None
 def setw(w):
     global W,H,K,YY,XX,VG
     W=w; H=w*16//9; K=w/1080; YY,XX=np.mgrid[0:H,0:W].astype(np.float32); YY/=H; XX/=W
     VG=(1-.55*np.clip(((XX-.5)**2*1.7+(YY-.5)**2*1.5)*1.6,0,1))[...,None]
 ease=lambda x:(lambda x:x*x*(3-2*x))(np.clip(x,0,1)); out3=lambda x:1-(1-np.clip(x,0,1))**3
-@lru_cache(4)
-def clip(k):
-    c=cv2.VideoCapture(f"{AI}/clip/{k}.mp4"); o=[]
-    while True:
-        r,f=c.read()
-        if not r: return o
-        o.append(f)
-@lru_cache(12)
-def still(k): return cv2.imread(f"{AI}/img/{k}.png")
 _rc={}
 def real(k,s):
     c,pos,fr=_rc.get(k,(None,-9,None))
-    if c is None: c=cv2.VideoCapture(os.path.join(SRC,REAL[k]))
+    if c is None: c=cv2.VideoCapture(os.path.join(SRC,k[0]))
     ms=s*1000
     if ms<pos or ms-pos>1500: c.set(cv2.CAP_PROP_POS_MSEC,max(0,ms-300)); pos=-9; fr=None
     while pos<ms or fr is None:
@@ -45,36 +38,28 @@ def real(k,s):
         if not r: break
         fr=f; pos=c.get(cv2.CAP_PROP_POS_MSEC)
     _rc[k]=(c,pos,fr); return fr
-def mix(a,b,al):
-    if al<.04: return a
-    if al>.96: return b
-    s=(a.shape[1]//2,a.shape[0]//2); g=[cv2.cvtColor(cv2.resize(x,s,interpolation=3),6) for x in(a,b)]; d=cv2.DISOpticalFlow_create(1); f=d.calc(g[0],g[1],None)
-    f=cv2.resize(f,(a.shape[1],a.shape[0]))*2; h,w=a.shape[:2]; X,Y=np.meshgrid(np.arange(w,dtype=np.float32),np.arange(h,dtype=np.float32))
-    A=cv2.remap(a,X-f[...,0]*al,Y-f[...,1]*al,1,borderMode=1); B=cv2.remap(b,X+f[...,0]*(1-al),Y+f[...,1]*(1-al),1,borderMode=1); return cv2.addWeighted(A,1-al,B,al,0)
 def shot(i,t):
-    a,b,k,o,z0,z1,c0,c1,_=E[i]
+    a,b,k,o,z0,z1,c0,c1,_,rate=E[i]
     if k is None: return None
-    if k in REAL: im=real(k,o+(t-a)*.8)
-    elif os.path.exists(f"{AI}/clip/{k}.mp4"):
-        F=clip(k); sp=min(1,((len(F)-1)/24-o)/(b-a+.45)); p=np.clip((o+(t-a+.2)*sp)*24,0,len(F)-1.001); j=int(p); im=mix(F[j],F[j+1],p-j)
-    else: im=still(k); z1=z1*1.05
-    u=np.clip((t-a)/(b-a),-.15,1.15); u=u if i!=8 else max(0,u)**1.8; z=z0+(z1-z0)*u; cx,cy=[c0[n]+(c1[n]-c0[n])*u for n in(0,1)]
-    h,w=im.shape[:2]; cw=min(w,h*9/16)/z; ch=cw*16/9; x0=np.clip(cx*w-cw/2,0,w-cw); y0=np.clip(cy*h-ch/2,0,h-ch)
+    im=real((k,i),max(0,o+(t-a)*rate)); u=np.clip((t-a)/(b-a),-.15,1.15); z=z0+(z1-z0)*u; cx,cy=[c0[n]+(c1[n]-c0[n])*u for n in(0,1)]
+    h,w=im.shape[:2]; lim=h*(.855 if k==S else 1); cw=min(w,h*9/16)/z; ch=cw*16/9; x0=np.clip(cx*w-cw/2,0,w-cw); y0=np.clip(cy*h-ch/2,0,lim-ch)
     x=cv2.warpAffine(im,np.float32([[W/cw,0,-x0*W/cw],[0,H/ch,-y0*H/ch]]),(W,H),flags=cv2.INTER_CUBIC,borderMode=1)
-    x=cv2.addWeighted(x,1.4,cv2.GaussianBlur(x,(0,0),2.2*K),-.4,0); return grade(x.astype(np.float32)/255,k)
-def grade(x,k):
-    l=(x*np.float32([.114,.587,.299])).sum(2,keepdims=True)
-    if k=="box":
-        warm=np.clip((x[...,2]-x[...,0]-.03)/.10,0,1); m=cv2.GaussianBlur(warm.astype(np.float32),(0,0),5*K)[...,None]; x=(l+(x-l)*.12)*(1-.82*m); x=x*np.float32([.80,.95,1.06])*1.05; x=x*(1-.93*ease((.235-XX)/.07)*ease((.30-YY)/.06))[...,None]*(1-.75*ease((YY-.76)/.12))[...,None]; l=x.mean(2,keepdims=True)
-    warm=np.clip((x[...,2:3]-x[...,0:1])*4,0,1); x=l+(x-l)*(.55+.45*warm)       # холодное обесцвечено, тёплое живёт
-    x=np.clip(x,0,1); x=np.clip(x*1.02-.012,0,1)**1.06; s=(1-l)**3; x+=s*np.float32([.010,.007,.005]); return x*VG
+    x=cv2.addWeighted(x,1.45,cv2.GaussianBlur(x,(0,0),2.2*K),-.45,0); return grade(x.astype(np.float32)/255,i)
+def grade(x,i):
+    """Общая плёночная коррекция: светлое уходит в графит, цвет вещей, кожи и золота настоящий. Без масок по краям."""
+    x=np.clip(x,0,1); l=(x*np.float32([.114,.587,.299])).sum(2,keepdims=True); mx=x.max(2,keepdims=True); sat=(mx-x.min(2,keepdims=True))/(mx+.05)
+    k=.55+.42*ease((sat-.12)/.25)                                    # почти серое делаем чисто серым
+    if E[i][2]==B: k=.25+.6*ease((x[...,0:1]-x[...,2:3]+.02)/.08)+.5*ease((sat-.40)/.12)*(x[...,2:3]>x[...,0:1])    # бежевый диван в графит
+    x=l+(x-l)*np.clip(k,0,1); g=EXP.get(i,.74); y=np.clip(x,0,1)**1.42*g; x=y*(1-.12*y)+.0
+    x=x*np.float32([.86,.97,1.05] if i==7 else [.96,.985,1.03]); return x*VG
 def bloom(x):
     s=cv2.resize(np.clip(x-.55,0,1),(W//4,H//4),interpolation=3); g=cv2.GaussianBlur(s,(0,0),16*K); return x+cv2.resize(g,(W,H))*np.float32([.28,.42,.58])
 GR=[(np.random.default_rng(i).normal(size=(640,360))).astype(np.float32) for i in range(7)]
 def grain(x,n): g=cv2.resize(GR[n%7][:,::(1 if n%2 else -1)],(W,H),interpolation=2)[...,None]; return x+g*.013*(1-.5*x)
 # ---------- типографика
 def font(n,s):
-    f=ImageFont.truetype(f"{D}/fonts/{'BodoniModa' if n[0]=='B' else 'Jost'}.ttf",max(4,int(round(s*K))))
+    f=ImageFont.truetype(f"{D}/fonts/{dict(B='BodoniModa',J='Jost',C='Cormorant-SemiBold')[n[0]]}.ttf",max(4,int(round(s*K))))
+    if n[0]=='C': return f
     ax=f.get_variation_axes(); wt=int(n[1:]); f.set_variation_by_axes([wt] if len(ax)==1 else [28,wt]); return f
 @lru_cache(None)
 def glyph(c,n,s):
@@ -156,12 +141,12 @@ def frame(t,n=0):
         for a0,b0,s,gold in TITLES:
             if a0<t<b0:
                 sc=np.exp(-((YY-.76)/.075)**2)[...,None]*.45*ease((t-a0)/.5)*ease((b0-t)/.5); x=x*(1-sc); p=t-a0
-                x=text(x,s,"B500",{"BLACK":190,"GRAPHITE":138,"GOLD":200}[s],1500,.10+.02*p,p,np.clip((t-b0+.45)/.45,0,1),gold,t,.9,.055)
-        if t>END-.7: u=ease((t-END+.7)/.7); gl=np.exp(-((XX-.5)**2/(.02+.5*u)+(YY-.44)**2/(.06+.6*u)))[...,None]; x=x*(1-.45*u)+gl*np.float32([.50,.68,.92])*(u**1.5)*.95
+                x=text(x,s,"C",132 if len(s)<7 else 112,1500,.14+.015*p,p,np.clip((t-b0+.45)/.45,0,1),gold,t,.7,.03)
+        if t>END-.7: u=ease((t-END+.7)/.7); gl=np.exp(-((XX-GX)**2/(.012+.5*u)+(YY-.40)**2/(.06+.6*u)))[...,None]; x=x*(1-.45*u)+gl*np.float32([.50,.68,.92])*(u**1.5)*.95
     return (np.clip(grain(bloom(x),n),0,1)*255).astype(np.uint8)
 def board(o):
     setw(540); cw,ch,G,TT=310,551,18,74; R=2; C=6; B=Image.new("RGB",(C*(cw+G)+G,R*(ch+TT)+110+G),(10,10,11)); d=ImageDraw.Draw(B); global K; k0=K; K=1
-    F1,F2,F3=font("J500",40),font("J500",23),font("J400",22); K=k0; d.text((G,28),"STREET.KING.SEMEY · Premium Men's Fashion · раскадровка, 25 секунд",font=F1,fill=(222,178,106))
+    F1,F2,F3=font("J500",40),font("J500",23),font("J400",22); K=k0; d.text((G,28),"STREET.KING.SEMEY · Premium Men's Fashion · раскадровка 2, реальные съёмки, 24 секунды",font=F1,fill=(222,178,106))
     for i,e in enumerate(E):
         t=e[0]+(e[1]-e[0])*(.62 if i<9 else .8); X=G+i%C*(cw+G); Y=110+i//C*(ch+TT); B.paste(Image.fromarray(frame(t,i)[...,::-1]).resize((cw,ch),Image.LANCZOS),(X,Y)); d.text((X,Y+ch+6),f"{i+1} · {e[0]:.1f}–{e[1]:.1f} с".replace(".",","),font=F2,fill=(222,178,106)); d.text((X,Y+ch+34),e[8],font=F3,fill=(225,225,225))
     B.save(o,quality=92)
