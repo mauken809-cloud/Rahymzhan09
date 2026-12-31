@@ -56,6 +56,7 @@ const html=(c,g)=>`<meta charset=utf8><style>
 <div class=a style="top:916px;font-weight:800"><span style="font-size:68px;letter-spacing:-.02em">10:00–${g.do}:00</span><span style="font-size:46px">${g.adres}</span></div>
 <div class=a style="top:1040px">${Array.from({length:g.do-9},(_,i)=>i+10).map(n=>`<i style="font-style:normal;width:${g.do>19?61:74}px;height:${g.do>19?61:74}px;border-radius:50%;border:3px solid ${c.ink};display:grid;place-items:center;font-size:${g.do>19?24:27}px;font-weight:700;${n<g.do?`background:${c.ink};color:${c.bg}`:''}">${n}</i>`).join('')}</div>
 <div class=a style="top:1172px;font-size:42px;font-weight:800">До встречи в STREET.KING.</div>`;
-(async()=>{const b=await chromium.launch(),fs=require('fs');for(const gk in G)for(const k in T){const g=G[gk];const p=await b.newPage({viewport:{width:1080,height:1920}});
+module.exports={T,G,art,R};
+if(require.main===module)(async()=>{const b=await chromium.launch(),fs=require('fs');for(const gk in G)for(const k in T){const g=G[gk];const p=await b.newPage({viewport:{width:1080,height:1920}});
  const f=path.join(require('os').tmpdir(),gk+k+'.html');fs.writeFileSync(f,html(T[k],g));await p.goto('file://'+f);await p.evaluate(()=>document.fonts.ready);
  await p.screenshot({path:`${R}/Дайын/${g.file}${k}.png`})}await b.close()})();
