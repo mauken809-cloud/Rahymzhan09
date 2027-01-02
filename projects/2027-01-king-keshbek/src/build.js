@@ -1,0 +1,2 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:2});
+for(const l of ['kz','ru']){await p.goto('file://'+__dirname+'/poster.html?l='+l);await p.evaluate(()=>document.fonts.ready);await p.waitForLoadState('networkidle');await p.screenshot({path:`${__dirname}/../king-keshbek_${l}.png`})}await b.close()})()

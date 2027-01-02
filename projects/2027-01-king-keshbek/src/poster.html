@@ -1,0 +1,44 @@
+<meta charset=utf8><style>
+@font-face{font-family:M;src:url(Montserrat.ttf);font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1920px;background:radial-gradient(900px 620px at 50% 690px,#2b1e0b,#000 100%) #000;font-family:M;color:#f4efe4;position:relative;overflow:hidden;text-align:center}
+.a{position:absolute;left:0;right:0}
+#lg{top:104px}#lg img{height:300px;mix-blend-mode:screen;filter:contrast(1.18) brightness(.95)}
+h1{top:424px;font-size:47px;font-weight:300;letter-spacing:.045em;white-space:nowrap}h1 b{font-weight:800;color:#e2b65a}
+#sub{top:500px;font-size:27px;line-height:1.45;font-weight:400}
+.k{position:absolute;width:308px;height:206px;border-radius:20px;color:#14100a;box-shadow:0 24px 50px #000c;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.k b{font-size:31px;font-weight:800;letter-spacing:-.01em}.k span{font-size:22px;letter-spacing:.14em;font-weight:600}
+.S{left:78px;padding-right:26px;top:672px;transform:rotate(-14deg);background:linear-gradient(100deg,#77777a,#a9a9ab 25%,#f1f1f1 52%,#a5a5a8 78%,#7b7b7e)}
+.P{right:78px;padding-left:26px;top:672px;transform:rotate(14deg);background:linear-gradient(100deg,#6b83a8,#a9bedb 28%,#eef4fc 52%,#a3b8d6 78%,#6d86ac)}
+.G{left:380px;top:632px;width:320px;height:214px;z-index:2;background:linear-gradient(100deg,#a67c35,#d9b468 25%,#fdeec5 52%,#d3ab5c 78%,#9f7530)}
+svg.o{position:absolute;left:160px;top:590px}
+#lv{top:955px;left:50px;right:50px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.l{border:2px solid var(--c);border-radius:26px;padding:24px 10px 22px;background:#0d0a06cc}
+.l h2{font-size:37px;font-weight:700;color:var(--c)}.l p{font-size:22.5px;line-height:1.35}
+.l .w{height:62px;margin-top:10px}.l .c{margin-top:16px}.l strong{display:block;font-size:82px;font-weight:300;line-height:1.1;letter-spacing:-.03em}
+.l hr{border:0;border-top:1.5px solid var(--c);opacity:.6;margin:14px 16px}.l p b{color:#e2b65a}
+#r{top:1386px;left:120px;right:70px;text-align:left;display:grid;gap:17px}
+#r div{display:flex;align-items:center;gap:26px;font-size:26px;line-height:1.3;min-height:56px}
+#r svg{width:56px;height:56px;flex:none;border:1.5px solid #e2b65a;border-radius:50%;padding:13px;fill:none;stroke:#e2b65a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#f{top:1712px;left:70px;right:70px;display:flex;justify-content:center;gap:24px}
+#f div{flex:1;border:2px solid #e2b65a;border-radius:44px;padding:14px;font-size:25px;font-weight:700;line-height:1.35}#f small{display:block;font-size:21px;font-weight:500;color:#cfc4ad}
+</style><body></body><script>
+// Сандарды осы жерден ауыстыр
+const N={cb:[5,7,10],pay:[30,40,50],from:['','200 000 ₸','500 000 ₸']};
+const T={kz:{h:"<b>KING</b> КЭШБЭК БАҒДАРЛАМАСЫ",s:'STREET.KING-тен сатып ал, ақшаңның бір бөлігі<br>кэшбэк болып қайтады. Телефон нөмірің жеткілікті.',
+w:i=>i?`6 айда ${N.from[i]}-ден<br>сатып алғанда`:'Барлық клиентке<br>бастапқы деңгей',c:'Кэшбэк',p:i=>`Кэшбэкпен төлеу:<br>чектің <b>${N.pay[i]}%</b>-ына дейін`,
+r:['1 ₸ кэшбэк = төлегенде 1 ₸','Кэшбэкті сатып алған күннің ертеңіне қолданасың','Соңғы сатып алудан кейін 180 күн жарамды,<br>әр сатып алу мерзімін ұзартады','Деңгей автоматты түрде көтеріледі'],
+f:[['Семей, Шәкәрім 1','@street.king.semey'],['Аягөз, Ақтамберді 33','@street.king.ayagoz']]},
+ru:{h:"КЭШБЭК-ПРОГРАММА <b>KING</b>",s:'Покупайте в STREET.KING и получайте часть стоимости<br>обратно кэшбэком. Достаточно номера телефона.',
+w:i=>i?`от ${N.from[i]}<br>покупок за 6 месяцев`:'Базовый уровень<br>для всех клиентов',c:'Кэшбэк',p:i=>`Оплата кэшбэком<br>до <b>${N.pay[i]}%</b> покупки`,
+r:['1 ₸ кэшбэка = 1 ₸ при оплате','Кэшбэк доступен на следующий день после покупки','Кэшбэк действует 180 дней с последней покупки,<br>каждая покупка продлевает срок','Уровень повышается автоматически'],
+f:[['Семей, Шакарима 1','@street.king.semey'],['Аягоз, Актамберды 33','@street.king.ayagoz']]}};
+const t=T[new URLSearchParams(location.search).get('l')||'kz'],L=['Silver','Gold','Platinum'],C=['#c9c9cc','#e2b65a','#a9c1e2'];
+const I=['<ellipse cx=12 cy=5 rx=8 ry=3 /><path d="M4 5v14c0 1.700 3.600 3 8 3s8-1.300 8-3V5M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3"/>','<rect x=3 y=4 width=18 height=17 rx=2 /><path d="M3 10h18M8 2v4M16 2v4M9 15l2 2 4-4"/>','<path d="M20 12a8 8 0 1 1-2.500-5.800L20 8.500M20 3v5.500h-5.500"/>','<path d="M2 17l7-7 4 4 8-8M15 6h6v6"/>'];
+document.body.innerHTML=`<div class=a id=lg><img src=logo.png></div><h1 class=a>${t.h}</h1><div class=a id=sub>${t.s}</div>
+<svg class=o width=760 height=370 fill=none stroke=#e2b65a stroke-opacity=.55 stroke-width=2><ellipse cx=380 cy=185 rx=330 ry=135 transform="rotate(-14 380 185)"/></svg>
+${L.map((n,i)=>`<div class="k ${n[0]}"><b>STREET.KING</b><span>${n.toUpperCase()}</span></div>`).join('')}
+<div class=a id=lv>${L.map((n,i)=>`<div class=l style="--c:${C[i]}"><h2>${n}</h2><p class=w>${t.w(i)}</p><p class=c>${t.c}</p><strong>${N.cb[i]}%</strong><hr><p>${t.p(i)}</p></div>`).join('')}</div>
+<div class=a id=r>${t.r.map((x,i)=>`<div><svg viewBox="0 0 24 24">${I[i]}</svg><span>${x}</span></div>`).join('')}</div>
+<div class=a id=f>${t.f.map(x=>`<div>${x[0]}<small>${x[1]}</small></div>`).join('')}</div>`;
+</script>
