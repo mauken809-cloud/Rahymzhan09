@@ -32,7 +32,7 @@ def extend(im, W, H, up=.3):
     """Фото целиком, сверху и снизу размытое продолжение его же краёв."""
     im = im.resize((W, round(W*im.height/im.width)), Image.LANCZOS); h = im.height
     y = round((H-h)*up); e = 24
-    bg = Image.new('RGB', (W, H)); bg.paste(im, (0, y)); bg.paste(im.crop((0, 0, W, e)).resize((W, y+e)), (0, 0)); bg.paste(im.crop((0, h-e, W, h)).resize((W, H-y-h+e)), (0, y+h-e))
+    bg = Image.new('RGB', (W, H)); bg.paste(im, (0, y)); bg.paste(im.crop((0, 0, W, e)).resize((W, y+e)), (0, 0)); low = im.crop((0, h-3, W, h)).resize((2, 1), Image.BOX); bg.paste(low.resize((W, H-y-h+e), Image.BICUBIC), (0, y+h-e))
     bg = bg.filter(ImageFilter.GaussianBlur(W*.035)); f = round(W*.07); m = Image.new('L', (1, H), 0)
     for i in range(h): m.putpixel((0, y+i), int(255*min(1, i/f, (h-1-i)/f)))
     return Image.composite(im_on(im, W, H, y), bg, m.resize((W, H)))
@@ -57,7 +57,7 @@ def erase(im, box):
 def make(im, a, W, H, bottom):
     if W/H < .8*im.width/im.height: im = extend(im, W, H)   # обрезка срезала бы вещь
     else: im = ImageOps.fit(im, (W, H), Image.LANCZOS, centering=(a.fx, a.fy))
-    k = W/921; m = round(67*k); L = lines(a)
+    k = W/921; m = a.margin or round(67*k); L = lines(a)
     sz = lambda b: round((58 if b else 48)*k)
     shrink = min(1, *((W-2*m)/width(t, font(b, sz(b)), sz(b)) for t, b in L))
     step = 56*k*shrink; first = 71*k*shrink
@@ -84,10 +84,13 @@ if __name__ == '__main__':
     ap.add_argument('--pos', choices=['left', 'right'], default='left'); ap.add_argument('--out', default='.')
     ap.add_argument('--erase', help='x0,y0,x1,y1 старой плашки на фото')
     ap.add_argument('--bottom', type=int, default=110, help='отступ текста снизу в посте')
+    ap.add_argument('--margin', type=int, help='отступ текста от края')
+    ap.add_argument('--height', type=int, default=1350, help='высота поста; 1080 — квадрат без обрезки')
+    ap.add_argument('--story-bottom', type=int, default=350)
     a = ap.parse_args()
     im = ImageOps.exif_transpose(Image.open(a.photo)).convert('RGB')
     if a.erase: im = erase(im, [int(v) for v in a.erase.split(',')])
     if min(im.size) < 1000: print('Внимание: фото маленькое', im.size)
     os.makedirs(a.out, exist_ok=True); n = os.path.splitext(os.path.basename(a.photo))[0]
-    for tag, H, bot in (('post', 1350, a.bottom), ('story', 1920, 350)):
+    for tag, H, bot in (('post', a.height, a.bottom), ('story', 1920, a.story_bottom)):
         p = f'{a.out}/{n}_{tag}.jpg'; make(im, a, 1080, H, bot).save(p, quality=95, subsampling=0); print(p)

@@ -17,3 +17,6 @@ description: Готовые фото товаров STREET.KING для Instagram
 1. Вырежи вещь в PNG с прозрачностью: `pip install onnxruntime`, модель `isnet-general-use.onnx` (github.com/danielgatis/rembg/releases/download/v0.0.0/). Вход 1024×1024, значения минус 0.5. Чёрные вещи модель режет плохо: проверь на зелёном фоне и дорисуй контур многоугольником (пример `projects/2027-01-foto-instagram/foto/001-mask.py`).
 2. `dizain.py вещь-cut.png --name .. --size .. --price .. --style light|dark --rot -8 --out ..` (`--rot` выравнивает наклон, `--word` — слово за вещью).
 3. light — светлая студия, dark — чёрный с золотом. Проверь края крупно.
+
+## Фон не менять
+Просят оставить фон или он и так хороший: `foto.py` с `--shade 0 --height 1080` (квадрат без обрезки), `--margin` и `--bottom` — чтобы текст лёг на тёмное место.
