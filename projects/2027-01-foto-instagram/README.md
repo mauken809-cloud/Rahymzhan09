@@ -10,3 +10,5 @@
 | 002 | Зимние кроссовки, синие | не указан | 19.900₸ | сначала `foto/002-tazalau.py`, потом `--shade 0 --margin 120 --height 1080 --bottom 68 --story-bottom 656` |
 
 v2 для 001: `dizain.py foto/001-cut.png --rot -8`, стили light и dark.
+
+002, вариант с KING за обувью на родном фоне: `foto/002-king.py`, белый.
